@@ -840,6 +840,9 @@ function fpLoop(now){if(!fp||mode!=='fp')return;const dt=Math.min(.05,(now-fp.la
 function step(dt){
  const{me,en,pl}=fp;
  me.p=Math.min(me.pmax,me.p+me.reg*dt*(pl.block?.5:1));
+ if(fp.pvp){const b=Math.floor(fp.time*2.6);if(b!==fp.sb){fp.sb=b;const s=rnd(fp.specs);s.p=(s.p[7]<60?F.fstand:F.fwin).slice()}
+  if(me.bleed>0){me.bleed-=dt;me.bt+=dt;if(me.bt>=1){me.bt-=1;me.hp-=3;fx(200,170,'−3 Blut',16);pvSend(['h']);if(me.hp<=0){pvSend(['k']);endPvp(false,'')}}}
+  if(Date.now()-fp.pv.lastSeen>6000)pvpScan();return}
  if(en.bleed>0){en.bleed-=dt;en.bt+=dt;if(en.bt>=1){en.bt-=1;dmgEn(3,'Blut',false);if(en.hp<=0)return endFP(true)}}
  if(en.st==='idle'||en.st==='block')en.fig.ox=Math.sin(fp.time*1.7)*18;
  const b=Math.floor(fp.time*2.6);if(b!==fp.sb){fp.sb=b;const s=rnd(fp.specs);s.p=(s.p[7]<60?F.fstand:F.fwin).slice()}
@@ -880,7 +883,7 @@ function resolveHit(type,base){
  if(fp.tier>=2&&type!=='H'&&Math.random()<.22+fp.tier*.04)fp.combo=true;
 }
 function pAct(m){
- if(!fp||fp.res||fp.intro)return;const{pl,me}=fp;if(pl.st!=='idle'||pl.block)return;if(m==='weap'&&!me.w)return;
+ if(!fp||fp.res||fp.intro)return;if(fp.pvp)return pvAct(m);const{pl,me}=fp;if(pl.st!=='idle'||pl.block)return;if(m==='weap'&&!me.w)return;
  if(me.p<COST[m]){fx(200,212,'keine Puste',15);return}me.p-=COST[m];pl.st=m;const cur=fp;
  animAttack(m).then(()=>{if(fp===cur&&pl.st===m)pl.st='idle'});
 }
@@ -909,17 +912,17 @@ function hitEn(m){
 }
 function pBlock(on){
  if(!fp||fp.res||fp.intro)return;const{pl,arm}=fp;
- if(on){if(pl.st!=='idle'||pl.block)return;pl.block=true;tw(arm.L,{x:172,y:150,r:28},80);tw(arm.R,{x:228,y:150,r:28},80)}
- else if(pl.block){pl.block=false;tw(arm.L,GUARD.L,120);tw(arm.R,GUARD.R,120)}
+ if(on){if(pl.st!=='idle'||pl.block||performance.now()<(pl.stunUntil||0))return;pl.block=true;if(fp.pvp)pvSend(['b',1]);tw(arm.L,{x:172,y:150,r:28},80);tw(arm.R,{x:228,y:150,r:28},80)}
+ else if(pl.block){pl.block=false;if(fp.pvp)pvSend(['b',0]);tw(arm.L,GUARD.L,120);tw(arm.R,GUARD.R,120)}
 }
 async function pDodge(dir){
  if(!fp||fp.res||fp.intro)return;const{pl,me}=fp;if(pl.st!=='idle'||pl.block)return;if(me.p<1){fx(200,212,'keine Puste',15);return}
- me.p-=1;pl.st='dodge';pl.ddir=dir;const w=dodgeWin(me.dodge),rc=dodgeRec(me.dodge),cur=fp;pl.invUntil=performance.now()+w*1000;
+ if(performance.now()<(pl.stunUntil||0))return;me.p-=1;pl.st='dodge';pl.ddir=dir;if(fp.pvp)pvSend(['d',dir]);const w=dodgeWin(me.dodge),rc=dodgeRec(me.dodge),cur=fp;pl.invUntil=performance.now()+w*1000;
  await tw(cam,{x:200+dir*72,r:-dir*4},Math.min(110,w*500));await new Promise(r=>setTimeout(r,Math.max(0,w*1000-110)));await tw(cam,{x:200,r:0},rc*1000);
  if(fp===cur&&pl.st==='dodge')pl.st='idle';
 }
 async function endFP(win){
- if(fp.res)return;const{o,opts,en,arm}=fp,m=opts.mult||1;fp.res={win};
+ if(fp.res)return;if(fp.pvp)return endPvp(win,'');const{o,opts,en,arm}=fp,m=opts.mult||1;fp.res={win};
  if(win){en.st='ko';en.fig.ko=true;tween(en.fig,F.fopen,200);tw(en.fig,{rot:-88,sc:1.2},520);tw(arm.L,{x:110,y:70,r:22},300);tw(arm.R,{x:290,y:70,r:22},300);
   setTimeout(()=>fx(200,110,'K.O.!',36,true),350);
   const b=S.beat[o.id]||0,r=Math.max(1,R(o.r/(1+b*.5)*m*(buf('radio')?1.5:1)*(S.look.neck==='chain'?1.1:1))),k=R(o.k*m);S.beat[o.id]=b+1;S.resp+=r;S.kip+=k;S.wins++;fp.res={win,r,k}}
@@ -962,13 +965,88 @@ function fpHud(){
 }
 function pFP(){
  const{me,res,o}=fp;
+ if(res&&res.pvp)return`<div class="result wob"><h2>${res.win?'Gewonnen!':'K.O.'}</h2><p>Online-Duell gegen ${esc(o.n)}${res.why?' – er '+res.why:''}.</p><p class="mk" style="font-size:20px">${res.win?'+12 Respekt · +6 Kippen':'+2 Respekt fürs Antreten'}</p><button class="ink" data-a="fpBack">Zurück</button></div>`;
  if(res)return`<div class="result wob"><h2>${res.win?'Gewonnen!':'K.O.'}</h2><p>${res.win?`${esc(o.n)} liegt im Staub.`:`${esc(o.n)} hat dich zerlegt.`}</p><p class="mk" style="font-size:20px">${res.win?`+${res.r} Respekt · +${res.k} Kippen`:`−${res.r} Respekt${res.k?` · −${res.k} Kippen`:''}`}</p><button class="ink" data-a="fpBack">Zurück</button></div>`;
  return`<div class="fpc"><button data-fp="dodge" data-v="-1">◀ Weg</button><button data-fp="block">Block<small style="font-family:'Patrick Hand';font-size:13px">halten</small></button><button data-fp="dodge" data-v="1">Weg ▶</button></div>
  <div class="fpc4"><button data-fp="jab">Jab<small>1 Puste</small></button><button data-fp="hook">Haken<small>2 Puste</small></button><button data-fp="kick">Tritt<small>2,5 Puste</small></button><button data-fp="weap" ${me.w?'':'disabled'}>${me.w?esc(me.w.n.split(/[- ]/)[0]):'Waffe'}<small>${me.w?'3,5 Puste':'keine'}</small></button></div>
+ ${fp.pvp?`<p class="sm"><b>Live gegen ${esc(o.n)}.</b> Jab kommt von seiner linken Faust (rechts bei dir), Haken von der anderen Seite – Tritt und Waffe von vorn. Wer ausweicht, macht den Angreifer offen für Konter.</p>`:''}
  <p class="sm">Holt er <b>links</b> aus, weich nach <b>rechts</b> aus – und umgekehrt. Dann ist er offen für einen Konter. Bei <b>!!</b> ist die Seite egal, aber Blocken hilft kaum. Dein Ausweichen-Wert macht das Zeitfenster größer. Tastatur: A/D ausweichen, S halten = Block, J Jab, K Haken, L Tritt, I Waffe. <button data-a="giveup" style="min-height:34px;font-size:15px;padding:2px 10px;box-shadow:none">Aufgeben</button></p>`;
 }
 
-/* ================= Online-Duell (Seitenansicht, automatisch) ================= */
+/* ================= Live-Duell online (Ego-Perspektive) ================= */
+const WU={jab:.32,hook:.45,kick:.55,weap:.6};
+function startPvpLive(fid,opPeer,opF,opName){
+ if(fp)return;tr=null;pvpS=null;busy=true;tab='online';const d=D(),o=cleanF(opF),ph=(d.hp+(buf('pills')?20:0))*2,oh=o.hp*2;
+ const me={n:S.name||'Du',hp:ph,max:ph,p:d.sta*2,pmax:d.sta*2,reg:1.5+(S.st.aus.lv-1)*.12,dmg:d.dmg,kick:d.kick,def:d.def,dodge:d.dodge,crit:d.crit,w:W(S.eq),bleed:0,bt:0};
+ const en={n:nm(opName),hp:oh,max:oh,dmg:o.dmg,kick:o.kick,crit:o.crit,w:W(o.w),st:'idle',t:9e9,type:'',fig:{p:F.fguard.slice(),x:200,y:236,dir:1,sc:1.35,front:true,ox:0,lk:drawLook(o.lk,'angry'),tt:o.tt,wp:o.w}};
+ const sp=[70,118,165,235,282,330].map((x,i)=>({p:(i%2?F.fwin:F.fstand).slice(),x,y:96,dir:1,sc:.28,front:true,op:.65,lk:CROWD[i]}));
+ fp={o:{n:en.n,id:'pvp',r:0,k:0,q:''},tier:5,opts:{back:'online',why:'Duell'},me,en,pl:{st:'idle',block:false},arm:{L:{...GUARD.L},R:{...GUARD.R},leg:330,ox:0,oy:0},res:null,time:0,last:0,specs:sp,intro:true,sb:0,pvp:true,
+  pv:{fid,op:opPeer,seq:0,q:[],last:0,aid:0,lastSeen:Date.now()}};
+ tabsRender();renderPanel();intro();
+}
+function pvSend(ev){const P=fp.pv;P.seq++;P.q.push([P.seq,...ev]);if(P.q.length>12)P.q.shift();setP({dq:{fid:P.fid,s:P.seq,e:P.q,hp:Math.max(0,R(fp.me.hp))}})}
+function pvpScan(){
+ if(!fp||!fp.pvp||fp.res)return;const P=fp.pv,op=peersL.find(p=>p.peer===P.op);
+ if(!op){if(!fp.intro&&Date.now()-P.lastSeen>6000)endPvp(true,'hat den Hof verlassen');return}
+ P.lastSeen=Date.now();const dq=op.presence&&op.presence.dq;if(!dq||dq.fid!==P.fid||!Array.isArray(dq.e))return;
+ if(typeof dq.hp==='number')fp.en.hp=Math.max(0,Math.min(fp.en.max,dq.hp));
+ for(const e of dq.e){if(!Array.isArray(e)||typeof e[0]!=='number'||e[0]<=P.last)continue;P.last=e[0];pvEvent(e)}
+}
+function pvEvent(e){
+ const[seq,t]=e,{en,pl}=fp;if(fp.res)return;
+ if(t==='a'&&WU[e[2]])pvIncoming(seq,e[2]);
+ else if(t==='r')pvResult(e[2],e[3],+e[4]||0,+e[5],e[6]);
+ else if(t==='b'){en.blk=!!e[2];if(en.st==='idle')tween(en.fig,en.blk?F.fblock:F.fguard,100)}
+ else if(t==='d'){const dir=e[2]===1?1:-1;tw(en.fig,{ox:-dir*44},110).then(()=>setTimeout(()=>fp&&tw(en.fig,{ox:0},160),220))}
+ else if(t==='k')endPvp(true,'');
+ else if(t==='x')endPvp(true,'hat aufgegeben');
+}
+function pvIncoming(aid,m){
+ const{en}=fp,cur=fp,type=m==='jab'?'R':m==='hook'?'L':'H';en.type=type;en.st='tele';tween(en.fig,type==='H'?F.ftelH:type==='L'?F.ftelL:F.ftelR,140);
+ setTimeout(()=>{
+  if(fp!==cur||fp.res)return;en.st='strike';tween(en.fig,type==='H'?F.fpunH:type==='L'?F.fpunL:F.fpunR,90);tw(en.fig,{sc:1.6},90);
+  setTimeout(()=>{if(fp!==cur||fp.res)return;pvDefend(aid,m,type);setTimeout(()=>{if(fp!==cur||fp.res)return;en.st='idle';tween(en.fig,en.blk?F.fblock:F.fguard,180);tw(en.fig,{sc:1.35},180)},260)},90);
+ },Math.max(60,WU[m]*1000-90));
+}
+function pvDefend(aid,m,type){
+ const{me,en,pl,arm}=fp,now=performance.now();
+ const base=m==='jab'?en.dmg*.55:m==='hook'?en.dmg*1.05:m==='kick'?en.kick:en.dmg*1.5;let d=base*(.85+Math.random()*.3),kind='hit',crit=0;
+ if(pl.st==='dodge'&&now<pl.invUntil){const need=type==='L'?1:type==='R'?-1:0;if(!need||pl.ddir===need){fx(200,200,'AUSGEWICHEN!',18);pvSend(['r',aid,'dodge',0,me.hp,0]);return}if(Math.random()<me.dodge*.015){d*=.5;kind='graze'}}
+ if(pl.block){d*=type==='H'?.6:.2;kind='block'}
+ else{if(now<(pl.openUntil||0))d*=1.6;else if(WU[pl.st])d*=1.25;if(kind==='hit'&&Math.random()<en.crit/100){d*=1.7;crit=1}}
+ d=Math.max(1,R(d*(1-me.def/100)));me.hp-=d;
+ if(m==='weap'&&en.w&&kind!=='block'){if(en.w.fx==='bleed'){me.bleed=3;fx(200,120,'DU BLUTEST',16)}if(en.w.fx==='stun'&&Math.random()<.4){pl.stunUntil=now+800;fx(200,120,'BETÄUBT',18)}}
+ if(kind==='block'){shake();tw(arm,{oy:12},70).then(()=>tw(arm,{oy:0},120))}else{bigFist();flash.c='#121212';flash.o=.45;tw(flash,{o:0},320);shake();tw(arm,{oy:34},80).then(()=>tw(arm,{oy:0},200))}
+ fx(200,150,(kind==='block'?'BLOCK ':kind==='graze'?'STREIFT ':crit?'KRIT ':'')+'−'+d,crit?26:21);
+ pvSend(['r',aid,kind,d,Math.max(0,R(me.hp)),crit]);
+ if(me.hp<=0){pvSend(['k']);endPvp(false,'')}
+}
+function pvResult(aid,kind,d,hp,crit){
+ const{en,pl}=fp,x=sx(en.fig.x+en.fig.ox);if(Number.isFinite(hp))en.hp=Math.max(0,hp);
+ if(kind==='dodge'){pl.openUntil=performance.now()+900;fx(x,64,'AUSGEWICHEN',19);fx(200,205,'OFFEN!',18)}
+ else if(kind==='block'){fx(x,64,'GEBLOCKT −'+d,19)}
+ else{fx(x,64,(kind==='graze'?'STREIFT ':crit?'KRIT ':'')+'−'+d,crit?24:20);fx(x+(Math.random()*40-20),118,rnd(BOOM),20,true);shake();if(en.st==='idle'){const cur=fp;tween(en.fig,F.fhit,90).then(()=>setTimeout(()=>{if(fp===cur&&en.st==='idle')tween(en.fig,en.blk?F.fblock:F.fguard,150)},180))}}
+ if(en.hp<=0)endPvp(true,'');
+}
+function pvAct(m){
+ const{pl,me}=fp,now=performance.now();if(pl.st!=='idle'||pl.block||now<(pl.stunUntil||0))return;if(m==='weap'&&!me.w)return;
+ if(me.p<COST[m]){fx(200,212,'keine Puste',15);return}me.p-=COST[m];pl.st=m;const cur=fp,wu=WU[m]*1000,a=fp.arm;pvSend(['a',m]);
+ (async()=>{
+  if(m==='jab'){await tw(a.L,{x:110,y:204,r:24},wu*.7);await tw(a.L,{x:194,y:124,r:13},wu*.3);await sleep(70);await tw(a.L,GUARD.L,150)}
+  else if(m==='hook'){await tw(a.R,{x:342,y:176,r:22},wu*.7);await tw(a.R,{x:206,y:120,r:14},wu*.3);await sleep(70);await tw(a.R,GUARD.R,170)}
+  else if(m==='kick'){await tw(a,{oy:30},wu*.7);await tw(a,{leg:150,oy:22},wu*.3);await sleep(70);await tw(a,{leg:330,oy:0},210)}
+  else{await tw(a.R,{x:300,y:92,r:20},wu*.7);await tw(a.R,{x:204,y:122,r:14},wu*.3);await sleep(70);await tw(a.R,GUARD.R,180)}
+  if(fp===cur&&pl.st===m)pl.st='idle';
+ })();
+}
+async function endPvp(win,why){
+ if(!fp||fp.res)return;const{en,arm}=fp;fp.res={win,pvp:true,why};
+ if(win){en.fig.ko=true;tween(en.fig,F.fopen,200);tw(en.fig,{rot:-88,sc:1.2},520);tw(arm.L,{x:110,y:70,r:22},300);tw(arm.R,{x:290,y:70,r:22},300);setTimeout(()=>fx(200,110,'K.O.!',36,true),350);S.resp+=12;S.kip+=6;S.pvpW++}
+ else{tween(en.fig,F.fwin,300);tw(arm.L,{x:80,y:330,r:22},400);tw(arm.R,{x:320,y:330,r:22},400);flash.c='#121212';tw(flash,{o:.7},500);S.resp+=2;S.pvpL++}
+ setTimeout(()=>setP({dq:null}),5000);save();await sleep(700);renderPanel();
+}
+
+/* ================= (alt) automatisches Duell ================= */
 function mk(n,s,look,wp,tt,x,dir){const w=W(wp)||null;return{n,hp:s.hp,max:s.hp,dmg:s.dmg,kick:s.kick,def:s.def,dodge:s.dodge,crit:s.crit,sta:s.sta,staMax:s.sta,w,bleed:0,stun:0,blk:false,fig:{p:P.guard.slice(),x,y:214,dir,ox:0,lk:look||{},tt:tt||[],wp:w?wp:''}}}
 function turnStart(F){F.blk=false;F.sta=Math.min(F.staMax,F.sta+1);if(F.bleed>0){F.bleed--;F.hp-=3;return 3}return 0}
 function act(A,B,m,rng){
@@ -1066,7 +1144,7 @@ async function joinRoom(code){
  try{if(nroom){await nroom.leave();nroom=null}nroom=await room.join(code)}catch(e){joining=false;nroom=null;toast('Beitreten ging nicht ('+((e&&e.code)||'Fehler')+')');if(!busy)renderPanel();return}
  joining=false;curCode=code;pendingCode='';try{if(location.hash!=='#'+code)location.hash=code}catch(e){}
  const mine=nroom;
- mine.onPeers(ch=>{if(nroom!==mine)return;peersL=ch.peers;const me=peersL.find(p=>p.sameTab);if(me)myPeer=me.peer;scan();if(tab==='online'&&!busy){idleScene();renderPanel()}},()=>{if(nroom!==mine)return;nroom=null;curCode='';peersL=[];toast('Verbindung zum Block verloren');if(tab==='online'&&!busy){renderPanel();idleScene()}});
+ mine.onPeers(ch=>{if(nroom!==mine)return;peersL=ch.peers;const me=peersL.find(p=>p.sameTab);if(me)myPeer=me.peer;scan();pvpScan();if(tab==='online'&&!busy){idleScene();renderPanel()}},()=>{if(nroom!==mine)return;nroom=null;curCode='';peersL=[];toast('Verbindung zum Block verloren');if(tab==='online'&&!busy){renderPanel();idleScene()}});
  pushPresence();if(tab==='online'&&!busy){renderPanel();idleScene()}
 }
 async function leaveRoom(){const r=nroom;nroom=null;curCode='';peersL=[];myCh=null;incoming={};try{if(r)await r.leave()}catch(e){}try{location.hash=''}catch(e){}renderPanel();if(!busy)idleScene()}
@@ -1077,7 +1155,7 @@ function scan(){
   if(p.sameTab||p.kind!=='viewer')continue;const pr=p.presence||{};
   const ch=pr.ch;if(ch&&ch.to===myPeer&&typeof ch.id==='string'&&!done.has(ch.id))inc[ch.id]={peer:p.peer,id:ch.id.slice(0,40),n:nm(pr.n)};
   if(myCh&&p.peer===myCh.to){const ac=pr.ac,dc=pr.dc;
-   if(ac&&ac.to===myPeer&&ac.id===myCh.id&&pr.f&&!busy){const id=myCh.id,mine=pubF;done.add(id);myCh=null;setP({ch:null});runPvp(id,mine,S.name,pr.f,nm(pr.n),true)}
+   if(ac&&ac.to===myPeer&&ac.id===myCh.id&&pr.f&&!busy){const id=myCh.id,mine=pubF;done.add(id);myCh=null;setP({ch:null});startPvpLive(id,p.peer,pr.f,nm(pr.n))}
    else if(dc&&dc.to===myPeer&&dc.id===myCh.id){done.add(myCh.id);myCh=null;setP({ch:null});toast(nm(pr.n)+' kneift. Feigling.')}}
  }
  incoming=inc;
@@ -1089,7 +1167,7 @@ function challenge(peer){
 }
 function accept(id){
  const c=incoming[id];if(!c||busy)return;const p=peersL.find(x=>x.peer===c.peer);if(!p||!p.presence.f)return;
- const mine=pubF;done.add(id);delete incoming[id];setP({ac:{to:c.peer,id}});setTimeout(()=>setP({ac:null}),9000);runPvp(id,p.presence.f,c.n,mine,S.name,false);
+ const mine=pubF;done.add(id);delete incoming[id];setP({ac:{to:c.peer,id}});setTimeout(()=>setP({ac:null}),9000);startPvpLive(id,c.peer,p.presence.f,c.n);
 }
 function decline(id){const c=incoming[id];if(!c)return;done.add(id);delete incoming[id];setP({dc:{to:c.peer,id}});setTimeout(()=>setP({dc:null}),9000);renderPanel()}
 function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1130,7 +1208,7 @@ const ACT={
  train:startTrain,sleep:doSleep,smoke:doSmoke,evc:evChoice,
  reset(){if(!resetArm){resetArm=true;renderPanel();return}const n=S.name;S=fresh();S.name=n;resetArm=false;note='Neues Leben, gleiche Zelle.';save();refresh()},
  fight(id){const o=NPC.find(x=>x.id===id);if(o)startFP(o,{back:'hof'})},
- giveup(){if(fp&&!fp.res&&!fp.intro){fp.me.hp=0;endFP(false)}},
+ giveup(){if(fp&&!fp.res&&!fp.intro){if(fp.pvp){pvSend(['x']);endPvp(false,'')}else{fp.me.hp=0;endFP(false)}}},
  fpBack:exitFP,
  pvpBack(){pvpS=null;refresh()},
  buyW(id){const w=W(id);if(!w||S.weap.includes(id)||S.kip<w.p||S.resp<w.req)return;S.kip-=w.p;S.weap.push(id);S.eq=id;save();toast(w.n+' gebaut. Liegt gut in der Hand.');idleScene();renderPanel()},

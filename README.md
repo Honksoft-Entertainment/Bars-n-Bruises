@@ -28,6 +28,8 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 
 Im Tab **Online** auf „Block eröffnen“ tippen. Freunde scannen den QR-Code oder öffnen den Link und landen im selben Hof, wo ihr euch gegenseitig herausfordern könnt. Ein Konto braucht man nicht.
 
+Duelle laufen live in der Ego-Perspektive: Jeder steuert seinen eigenen Kämpfer. Der Gegner holt sichtbar aus, und ob ein Schlag sitzt, entscheidet der Browser des Getroffenen anhand seines eigenen Blocks oder Ausweichens. So zählt immer, was du auf deinem Bildschirm siehst.
+
 Auf GitHub Pages verbinden sich die Browser direkt miteinander, über [PeerJS](https://peerjs.com/): Die Spieler finden sich über den kostenlosen PeerJS-Server, und wenn eine direkte Verbindung nicht klappt (zum Beispiel im Mobilfunk), springen die TURN-Server von PeerJS ein. Wer den Block eröffnet, ist der Gastgeber. Geht er raus, übernimmt automatisch ein anderer.
 
 ## Dateien
