@@ -72,8 +72,8 @@ claude-header.top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;pa
 </div>
 
 <style>
-nav.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0 14px}
-nav.tabs button{font-family:'Permanent Marker',cursive;font-size:13.5px;padding:6px 2px}
+nav.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+nav.tabs button{font-family:'Permanent Marker',cursive;font-size:15px;padding:6px 2px}
 nav.tabs button.on{background:var(--i);color:#fff}
 h2{font-size:24px;margin:18px 0 8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,165px),1fr));gap:10px}
@@ -103,6 +103,8 @@ h2{font-size:24px;margin:18px 0 8px}
 .fpc,.fpc4{display:grid;gap:8px;margin-top:8px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .fpc{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fpc4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fpc5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fpc5 button{font-size:14px}
 .fpc button,.fpc4 button{font-family:'Permanent Marker',cursive;font-size:17px;min-height:58px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .fpc4 small{font-family:'Patrick Hand',sans-serif;font-size:13px;opacity:.75}
 .moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
@@ -215,9 +217,9 @@ function normLook(l){l=l&&typeof l==='object'?l:{};const o={...DEF_LOOK,head:'',
 function covered(lk,slot){const t=TOPS.find(x=>x.k===(lk.top||'none'));if(t&&t.cv.includes(slot))return true;return slot==='bein'&&(lk.pants||'jog')!=='shorts'}
 function shade(c){if(c[0]!=='#')return c;const n=parseInt(c.slice(1),16);return'#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*.82).toString(16).padStart(2,'0')).join('')}
 /* ================= Spielstand ================= */
-const fresh=()=>({name:'',day:1,en:16,resp:0,kip:10,st:Object.fromEntries(STATS.map(s=>[s.k,{lv:1,xp:0}])),weap:[],eq:'',tat:[],look:{...DEF_LOOK},acc:[],guard:null,buf:null,inv:{},wins:0,loss:0,pvpW:0,pvpL:0,beat:{},savedAt:0});
+const fresh=()=>({name:'',day:1,en:16,resp:0,kip:10,st:Object.fromEntries(STATS.map(s=>[s.k,{lv:1,xp:0}])),weap:[],eq:'',tat:[],look:{...DEF_LOOK},acc:[],guard:null,buf:null,inv:{},t:420,ing:{},brew:null,stock:null,meal:null,wins:0,loss:0,pvpW:0,pvpL:0,beat:{},savedAt:0});
 function normTat(arr){const out=[];for(const x of Array.isArray(arr)?arr:[]){const id=typeof x==='string'?x:x&&x.id;if(!T(id)||out.some(o=>o.id===id))continue;let at=typeof x==='object'&&x.at;if(!SLOTS.some(s=>s.k===at)||out.some(o=>o.at===at)){at=T(id).d;if(out.some(o=>o.at===at)){const fr=SLOTS.find(s=>!out.some(o=>o.at===s.k));if(!fr)continue;at=fr.k}}out.push({id,at})}return out}
-function norm(o){const s=Object.assign(fresh(),o||{});for(const x of STATS){const v=s.st[x.k];if(!v||typeof v.lv!=='number')s.st[x.k]={lv:1,xp:0}}if(!Array.isArray(s.weap))s.weap=[];s.tat=normTat(s.tat);s.look=normLook(s.look);if(!Array.isArray(s.acc))s.acc=[];if(!s.inv||typeof s.inv!=='object')s.inv={};s.acc=s.acc.filter(k=>ACC.some(a=>a.k===k));if(!s.beat||typeof s.beat!=='object')s.beat={};return s}
+function norm(o){const s=Object.assign(fresh(),o||{});for(const x of STATS){const v=s.st[x.k];if(!v||typeof v.lv!=='number')s.st[x.k]={lv:1,xp:0}}if(!Array.isArray(s.weap))s.weap=[];s.tat=normTat(s.tat);s.look=normLook(s.look);if(!Array.isArray(s.acc))s.acc=[];if(!s.inv||typeof s.inv!=='object')s.inv={};if(typeof s.t!=='number')s.t=420;if(!s.ing||typeof s.ing!=='object')s.ing={};s.acc=s.acc.filter(k=>ACC.some(a=>a.k===k));if(!s.beat||typeof s.beat!=='object')s.beat={};return s}
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem('knastkoenig1')||'null');if(j&&j.st)S=norm(j)}catch(e){}
 
@@ -450,6 +452,14 @@ ${fl}
 <path d="M338,214V168M372,214V168M326,168h58q6,0 6,-8v-40q0,-8 -8,-8h-8v48h-48z" fill="#fff" stroke="#121212" stroke-width="3" stroke-linejoin="round"/>
 <path d="M64,150h52M70,150v-14h8v14M86,150v-18h8v18M102,150v-12h8v12" class="ln" stroke-width="2.4"/><path d="M60,154h60" class="ln" stroke-width="4"/>
 <path d="M240,150h40v-8h-40z" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M248,142l4,-12l2,12" class="ln" stroke-width="1.6"/>`},
+ kantine(){const a=(S.t%720)/720*2*Math.PI,m=(S.t%60)/60*2*Math.PI,open=mealNow()>=0;
+  return`<rect width="400" height="240" fill="#fff"/><path d="M0,214H400M20,228h40M260,232h60" class="ln" stroke-width="3"/>
+<rect x="18" y="40" width="96" height="46" fill="#fff" stroke="#121212" stroke-width="2.6"/><text x="66" y="58" class="lbl" style="stroke:none;font-size:12px">HEUTE</text><text x="66" y="76" class="lbl" style="stroke:none;font-size:14px">${['Graupen','Eintopf','Fischstäbchen','Nudeln mit Soße','Kohl'][S.day%5]}</text>
+<circle cx="350" cy="44" r="16" fill="#fff" stroke="#121212" stroke-width="2.6"/><path d="M350,44l${f1(Math.sin(a)*8)},${f1(-Math.cos(a)*8)}M350,44l${f1(Math.sin(m)*12)},${f1(-Math.cos(m)*12)}" class="ln" stroke-width="2.2"/>
+<rect x="150" y="64" width="180" height="56" fill="${open?'#fff':'#e6e6e6'}" stroke="#121212" stroke-width="3"/>${open?'<ellipse cx="188" cy="110" rx="18" ry="7" fill="#fff" stroke="#121212" stroke-width="2.4"/><path d="M182,98q-4,-8 0,-14M192,98q4,-8 0,-14" class="ln" stroke-width="1.5"/>':'<path d="M150,64L330,120M330,64L150,120" stroke="#121212" stroke-width="1.4" opacity=".4"/>'}
+<path d="M0,176H130M0,214V176M130,214V176" class="ln" stroke-width="3"/>`},
+ kantineFront(open){return`<rect x="140" y="128" width="200" height="86" fill="#fff" stroke="#121212" stroke-width="3"/><path d="M140,140H340" stroke="#121212" stroke-width="2"/><rect x="0" y="176" width="130" height="10" fill="#fff" stroke="#121212" stroke-width="2.6"/><path d="M14,186V214M116,186V214" class="ln" stroke-width="3"/>${open?'<rect x="160" y="120" width="40" height="8" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M290,128q14,-16 30,0Z" fill="#fff" stroke="#121212" stroke-width="2.4"/><circle cx="298" cy="120" r="5" fill="#fff" stroke="#121212" stroke-width="2"/><circle cx="308" cy="117" r="5" fill="#9c9c9c" stroke="#121212" stroke-width="2"/><circle cx="314" cy="122" r="4.5" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M30,176h26M70,176h26" stroke="#121212" stroke-width="5"/>':''}`},
+ brewbag(ready){return`<path d="M304,186q-6,-14 6,-18h12q12,4 6,18z" fill="#e6e6e6" stroke="#121212" stroke-width="2.2"/>${[0,1,2].map(i=>`<circle cx="${310+i*6}" cy="${178-i*4}" r="1.8" fill="#fff" stroke="#121212" stroke-width="1"/>`).join('')}${ready?'<text x="318" y="160" class="lbl" style="stroke:none;font-size:13px">fertig!</text>':''}`},
  radio(){return`<rect x="94" y="192" width="34" height="22" rx="4" fill="#fff" stroke="#121212" stroke-width="2.6"/><circle cx="104" cy="203" r="6" fill="#fff" stroke="#121212" stroke-width="2"/><circle cx="104" cy="203" r="2" fill="#121212"/><path d="M114,198h9M114,203h9M114,208h9M100,192l-6,-14M122,192v-6h-12v6" class="ln" stroke-width="1.8"/><text x="134" y="182" class="lbl" style="stroke:none;font-size:18px">♪</text><text x="146" y="168" class="lbl" style="stroke:none;font-size:14px">♫</text>`},
  bars2(){return'<path d="M352,0V214M361,0V214M370,0V214M379,0V214M388,0V214M397,0V214M348,62H400M348,152H400" class="ln" stroke-width="3.2"/>'},
  bubble2(t){return`<path d="M268,40Q258,10 318,8Q392,6 388,32Q386,54 324,54L306,68L310,52Q272,52 268,40Z" fill="#fff" stroke="#121212" stroke-width="2.5"/><text x="328" y="35" class="lbl" style="stroke:none">${t}</text>`},
@@ -534,9 +544,9 @@ let ward=false,tab='zelle',busy=false,note='',tr=null,fp=null,pvpS=null,resetArm
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 function hudUpdate(){
  const d=D();$('#rank').textContent=rank(S.resp);
- $('#hudrow').innerHTML=`<span>${ICON.star} <b>${S.resp}</b> Respekt</span><span>${ICON.cig} <b>${S.kip}</b> Kippen</span><span>${ICON.bolt} <span class="bar"><i style="width:${Math.min(100,S.en/d.en*100)}%"></i></span> ${S.en}/${d.en}</span><span>Tag <b>${S.day}</b></span>`;
+ $('#hudrow').innerHTML=`<span>${ICON.star} <b>${S.resp}</b> Respekt</span><span>${ICON.cig} <b>${S.kip}</b> Kippen</span><span>${ICON.bolt} <span class="bar"><i style="width:${Math.min(100,S.en/d.en*100)}%"></i></span> ${S.en}/${d.en}</span><span>Tag <b>${S.day}</b> · <b>${hhmm(S.t)}</b> ${phaseName()}</span>`;
 }
-function tabsRender(){const L=[['zelle','Zelle'],['hof','Hof'],['dealer','Schmuggler'],['tattoo','Tattoo'],['online','Online']];$('#tabs').innerHTML=L.map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" ${busy&&tab!==k?'disabled':''}>${n}</button>`).join('')}
+function tabsRender(){const L=[['zelle','Zelle'],['hof','Hof'],['kantine','Kantine'],['dealer','Schmuggler'],['tattoo','Tattoo'],['online','Online']];$('#tabs').innerHTML=L.map(([k,n])=>`<button data-a="tab" data-v="${k}" class="${tab===k?'on':''}" ${busy&&tab!==k?'disabled':''}>${n}</button>`).join('')}
 const drawLook=(L,mood)=>({...L,mood,cap:L.head==='cap',band:L.head==='band',beanie:L.head==='beanie',phones:L.head==='phones',shades:L.glasses==='shades',chain:L.neck==='chain',gtooth:L.tooth==='gtooth',wshoes:L.shoes==='wshoes'});
 const myLook=()=>drawLook(S.look,'calm');
 function meFig(){return{p:P.stand.slice(),x:200,y:214,dir:1,ox:0,lk:myLook(),tt:S.tat.slice(),wp:S.eq}}
@@ -547,7 +557,8 @@ function specs(){return[{p:P.win.slice(),x:150,y:182,dir:1,sc:.4,op:.6,lk:CROWD[
 function others(){return nroom?peersL.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.n):[]}
 function idleScene(){
  const me=meFig();scene.me=me;
- if(tab==='zelle'){const g=guardHere(),figs=[me];if(g)figs.push({p:P.lean.slice(),x:376,y:214,dir:-1,lk:PAUL,tt:[]});setScene('cell',figs,null,g?[{x:340,y:58,t:'Wärter Paul'}]:null,buf('radio')?BG.radio():'',g?BG.bars2():'')}
+ if(tab==='zelle'){const g=guardHere(),mate=g&&S.guard.who==='mate',figs=[me];if(g)figs.push(mate?{p:P.lean.slice(),x:290,y:214,dir:-1,lk:CROWD[S.guard.lk||0],tt:[]}:{p:P.lean.slice(),x:376,y:214,dir:-1,lk:PAUL,tt:[]});setScene('cell',figs,null,g?[mate?{x:290,y:58,t:S.guard.name}:{x:340,y:58,t:'Wärter Paul'}]:null,(buf('radio')?BG.radio():'')+(S.brew?BG.brewbag(S.day>=S.brew.ready):''),g&&!mate?BG.bars2():'')}
+ else if(tab==='kantine'){const open=mealNow()>=0,figs=[];if(open){figs.push({p:P.stand.slice(),x:240,y:214,dir:-1,lk:NPC[2].lk,tt:NPC[2].tt},{p:P.stand.slice(),x:40,y:214,dir:1,sc:.92,lk:CROWD[0]},{p:P.lean.slice(),x:96,y:214,dir:-1,sc:.92,lk:CROWD[4]})}me.x=372;me.dir=-1;figs.push(me);setScene('kantine',figs,null,open?[{x:240,y:60,t:'Küchen-Olga'}]:[{x:200,y:60,t:'Geschlossen'}],'',BG.kantineFront(open))}
  else if(tab==='tattoo'){me.x=110;setScene('parlor',[me,{p:P.stand.slice(),x:290,y:214,dir:-1,lk:NINA,tt:NINA_T,wp:''}],null,null,BG.bubble2('Na? Wo soll’s hin?'))}
  else if(tab==='hof'){const open=NPC.filter(o=>S.resp>=o.req),nx=open.find(o=>!S.beat[o.id])||open[open.length-1];me.x=120;me.p=P.guard.slice();setScene('yard',[...specs(),me,{p:P.lean.slice(),x:290,y:214,dir:-1,lk:nx.lk,wp:nx.w||'',tt:nx.tt}],null,[{x:290,y:62,t:nx.n},{x:120,y:62,t:S.name||'Du'}])}
  else if(tab==='dealer'){me.x=110;setScene('shower',[me,{p:P.deal.slice(),x:300,y:214,dir:-1,lk:{skin:2,hair:'iro',shades:1,top:'tank',pants:'dark'},tt:[{id:'skull',at:'hals'},{id:'web',at:'oberarm'}]}],null,null,BG.bubble())}
@@ -556,7 +567,7 @@ function idleScene(){
   setScene('yard',figs,null,labels)}
 }
 function refresh(){hudUpdate();tabsRender();if(!busy)idleScene();renderPanel()}
-function renderPanel(){$('#panel').innerHTML=fp?pFP():tab==='zelle'?pZelle():tab==='hof'?pHof():tab==='dealer'?pDealer():tab==='tattoo'?pTattoo():pOnline()}
+function renderPanel(){$('#panel').innerHTML=fp?pFP():tab==='zelle'?pZelle():tab==='hof'?pHof():tab==='dealer'?pDealer():tab==='tattoo'?pTattoo():tab==='kantine'?pKantine():pOnline()}
 const gTxt=g=>Object.entries(g).map(([k,v])=>v>=1?`<b>${SN(k)}</b>`:`+ etwas ${SN(k)}`).join(' ');
 
 function pZelle(){
@@ -566,13 +577,15 @@ function pZelle(){
  if(ward)return pWard();
  if(busy)return'<div class="note wob">zZzZz…</div>';
  const d=D();
- return`${note?`<div class="note wob">${note}</div>`:''}${bufChips()}${guardCard()}
+ return`${lightsOut()?'<div class="note wob"><span class="mk">Licht aus.</span> Der Wärter klopft an die Gitter. Jetzt nur noch schlafen.</div>':''}${note?`<div class="note wob">${note}</div>`:''}${bufChips()}${guardCard()}
  <h2>Training</h2><div class="grid">${EX.map(e=>`<button class="card wob" data-a="train" data-v="${e.id}" ${S.en<e.c?'disabled':''}><span class="mk">${e.n}</span><small>${gTxt(e.g)}</small><small>${ICON.bolt} ${e.c} · Spiel: ${e.mgn}</small></button>`).join('')}</div>
  <h2>Dein Körper</h2>${STATS.map(s=>{const v=S.st[s.k];return`<div class="stat"><span>${s.n}</span><b class="mk">Lv ${v.lv}</b><span class="xp"><i style="width:${v.xp/need(v.lv)*100}%"></i></span><em>${s.d}</em></div>`}).join('')}
  <div class="chips" style="margin-top:10px"><span class="chip">Leben ${d.hp}</span><span class="chip">Schaden ${d.dmg}</span><span class="chip">Tritt ${d.kick}</span><span class="chip">Abwehr ${d.def} %</span><span class="chip">Ausweich-Fenster ${dodgeWin(d.dodge).toFixed(2).replace(".",",")} s</span><span class="chip">Krit ${d.crit} %</span><span class="chip">Puste ${d.sta*2}</span></div>
  <h2>Spind</h2><div class="row"><button data-a="ward">Aussehen & Klamotten</button><span class="sm">Hautton, Frisur, Bart, Oberteil, Hose</span></div>
- <h2>Pritsche & Fenster</h2><div class="row"><button class="ink" data-a="sleep">Schlafen → Tag ${S.day+1}</button><span class="sm">Energie voll, +1 Kippe. Nachts kann alles passieren.</span></div>
+ <h2>Pritsche & Fenster</h2><div class="row"><button class="ink" data-a="sleep" ${canSleep()?'':'disabled'}>${canSleep()?'Schlafen → Tag '+(S.day+1):'Schlafen erst ab 21:00'}</button><span class="sm">${canSleep()?'Energie voll, +1 Kippe. Nachts kann alles passieren.':'Nachtruhe ist ab 21:00. Bis dahin: Kippenpause oder abhängen.'}</span></div>
+ <div class="row" style="margin-top:10px"><button data-a="wait" ${lightsOut()?'disabled':''}>Abhängen (+1 Std)</button><span class="sm">Zeit totschlagen, z. B. bis zum Essen.</span></div>
  <div class="row" style="margin-top:10px"><button data-a="smoke" ${S.kip<1||smokedToday()>=3||S.en>=d.en?'disabled':''}>Eine rauchen</button><span class="sm">−1 Kippe, +2–3 Energie · heute ${smokedToday()}/3${S.en>=d.en?' · Energie ist voll':''}</span></div>
+ ${brewBox()}
  <p class="sm" style="margin-top:22px">Siege ${S.wins} · Niederlagen ${S.loss} · Online ${S.pvpW}:${S.pvpL} &nbsp; <button data-a="reset" style="min-height:36px;font-size:15px;padding:2px 10px;box-shadow:none">${resetArm?'Wirklich alles löschen?':'Neu anfangen'}</button></p>`;
 }
 function accRows(){
@@ -597,7 +610,7 @@ function pDealer(){
  const wc=w=>{const own=S.weap.includes(w.id),lock=S.resp<w.req;return`<div class="card wob"><span class="mk">${w.n}</span><small>+${w.d} Schaden · ${w.t}</small><small>${ICON.cig} ${w.p}${w.req?` · ab ${w.req} Respekt`:''}</small>${own?`<button data-a="equip" data-v="${w.id}" class="${S.eq===w.id?'ink':''}">${S.eq===w.id?'In der Hand':'Nehmen'}</button>`:`<button data-a="buyW" data-v="${w.id}" ${lock||S.kip<w.p?'disabled':''}>Kaufen</button>`}</div>`};
   return`<div class="note wob">Du hast ${ICON.cig} <b class="mk">${S.kip}</b> Kippen. Eine Waffe in der Hand zählt immer – auch im Ego-Kampf siehst du sie in deiner Faust. Tattoos gibt's nebenan bei Nadel-Nina.</div>
  <h2>Selbstgebaute Waffen</h2><div class="grid">${WEAP.map(wc).join('')}</div>
- <h2>Booster für den Kampf</h2><p class="sm" style="margin-top:-4px">Im Kampf mit den Buttons unten (oder Tasten 1–4) einsetzen. Dauert kurz – in der Zeit bist du verwundbar. Höchstens 5 pro Sorte.</p><div class="grid">${ITEMS.map(i=>`<div class="card wob"><span class="mk">${i.n}</span><small>${i.t}</small><small>${ICON.cig} ${i.p} · du hast ${S.inv[i.id]||0}</small><button data-a="buyI" data-v="${i.id}" ${S.kip<i.p||(S.inv[i.id]||0)>=5?'disabled':''}>Kaufen</button></div>`).join('')}</div>`;
+ <h2>Booster für den Kampf</h2><p class="sm" style="margin-top:-4px">Was er heute reingeschmuggelt kriegt, wechselt jeden Tag. Kaffee hat er fast immer, Koks und Steroide nur selten. Im Kampf mit den Buttons (oder Tasten 1–5) einsetzen; das dauert kurz, und so lange bist du verwundbar.</p><div class="grid">${(()=>{const q=ensureStock();return ITEMS.map(i=>`<div class="card wob"><span class="mk">${i.n}</span><small>${i.t}</small><small>${ICON.cig} ${i.p} · du hast ${S.inv[i.id]||0} · ${q[i.id]?'heute da: '+q[i.id]:'heute nicht reingekommen'}</small><button data-a="buyI" data-v="${i.id}" ${!q[i.id]||S.kip<i.p||(S.inv[i.id]||0)>=5?'disabled':''}>${q[i.id]?'Kaufen':'Ausverkauft'}</button></div>`).join('')})()}</div>`;
 }
 function pTattoo(){
  if(tat)return pTat();
@@ -658,7 +671,7 @@ const MG={
   down(v){if(v!=='L'&&v!=='R')return;const g=scene.figs[0];if(v===tr.ls){tr.pr=Math.max(0,tr.pr-.15);fx(200,70,'stolper',15);tween(g,P.hit,90).then(()=>tr&&tween(g,P.runA,90))}else{tr.pr+=.1;tr.ls=v;tween(g,v==='L'?P.runA:P.runB,80)}
    if(tr.pr>=.999){tr.pr=1;this.draw();rep(tr.t<1.7?3:tr.t<2.6?2:1)}else this.draw()}}};
 function startTrain(id){
- if(busy)return;if(myCh)return toast('Du wartest auf ein Duell.');const ex=EX.find(e=>e.id===id);if(S.en<ex.c)return toast('Keine Energie. Ab auf die Pritsche oder eine rauchen.');
+ if(busy||!awakeOk())return;if(myCh)return toast('Du wartest auf ein Duell.');const ex=EX.find(e=>e.id===id);if(S.en<ex.c)return toast('Keine Energie. Ab auf die Pritsche oder eine rauchen.');
  S.en-=ex.c;save();busy=true;note='';const m=MG[ex.mg];tr={ex,kind:ex.mg,rep:0,total:m.reps,sum:0,last:'Los!',lock:false,lt:performance.now()};
  const f=scene.figs[0];f.p=P[ex.a].slice();f.prop=ex.prop||'';dirty=true;tabsRender();renderPanel();m.init();requestAnimationFrame(mgLoop);
 }
@@ -679,14 +692,14 @@ function finishTrain(){
  const perf=ratio>=.9?'Saubere Form!':ratio>=.66?'Ordentlicher Satz.':'Naja. Der Wärter lacht.';
  note=`<span class="mk">${ex.n} fertig.</span> ${perf} ${gains.join(', ')} XP.${ups.length?`<br><b class="mk">Aufgestiegen: ${ups.join(', ')}!</b>`:''}`;
  const f=scene.figs[0];f.prop='';tween(f,ups.length?P.win:P.stand,300);if(ups.length)fx(200,52,'LEVEL UP!',26,true);
- tr=null;busy=false;save();tabsRender();renderPanel();
+ tr=null;busy=false;advance(45);save();tabsRender();renderPanel();
 }
 
 /* ================= Rauchen am Fenster ================= */
 let smk=null;
 const smokedToday=()=>S.smk&&S.smk.d===S.day?S.smk.n:0;
 async function doSmoke(){
- if(busy)return;const d=D();if(S.kip<1)return toast('Keine Kippen mehr.');if(smokedToday()>=3)return toast('Genug geraucht für heute. Deine Lunge pfeift.');if(S.en>=d.en)return toast('Du bist noch voll fit.');
+ if(busy||!awakeOk())return;const d=D();if(S.kip<1)return toast('Keine Kippen mehr.');if(smokedToday()>=3)return toast('Genug geraucht für heute. Deine Lunge pfeift.');if(S.en>=d.en)return toast('Du bist noch voll fit.');
  busy=true;note='';mode='smoke';smk={hand:{x:370,y:330},p:[],glow:0,wt:0,tip:[0,0]};$('#bg').innerHTML=BG.window();Object.assign(cam,{x:200,y:120,s:1.18,r:0});tabsRender();renderPanel();dirty=true;
  requestAnimationFrame(smokeLoop.bind(null,performance.now()));tw(cam,{s:1},900);
  await tw(smk.hand,{x:292,y:198},650);
@@ -695,7 +708,7 @@ async function doSmoke(){
   for(let i=0;i<7;i++)smk.p.push({x:192+Math.random()*30,y:222,r:6+Math.random()*7,vx:Math.random()*24-12,vy:-38-Math.random()*30,o:.95});
  }
  await sleep(700);await tw(smk.hand,{x:370,y:340},500);
- const g=2+(Math.random()<.5?1:0);S.kip-=1;S.en=Math.min(d.en,S.en+g);S.smk={d:S.day,n:smokedToday()+1};
+ const g=2+(Math.random()<.5?1:0);S.kip-=1;S.en=Math.min(d.en,S.en+g);advance(10);S.smk={d:S.day,n:smokedToday()+1};
  note=`<span class="mk">Kippe am Fenster.</span> Du schaust raus auf den Hof und atmest durch. −1 Kippe, +${g} Energie.`;
  smk=null;mode='side';Object.assign(cam,{x:200,y:120,s:1,r:0});busy=false;save();refresh();fx(200,90,'+'+g+' Energie',22,true);
 }
@@ -718,6 +731,45 @@ function smokeSVG(){
  return s;
 }
 
+/* ================= Tagesablauf, Kantine, Knastwein ================= */
+const MEALS=[[420,480,'Frühstück'],[720,780,'Mittagessen'],[1080,1140,'Abendessen']];
+const hhmm=t=>String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+const mealNow=()=>MEALS.findIndex(m=>S.t>=m[0]&&S.t<m[1]);
+const nextMeal=()=>MEALS.find(m=>m[0]>S.t);
+const canSleep=()=>S.t>=1260,lightsOut=()=>S.t>=1380;
+function phaseName(){const m=mealNow();if(m>=0)return MEALS[m][2];if(lightsOut())return'Licht aus';if(canSleep())return'Nachtruhe';return S.t<720?'Vormittag':S.t<1080?'Nachmittag':'Abend'}
+const MATES=['Dario','Kemal','Sergej','Lenny','Mo','Jupp','Tariq','Piet'];
+function mateGoods(){const g=['zucker','obst'];if(Math.random()<.5)g.push('kaffee');if(Math.random()<.3)g.push('spice');return g}
+function advance(min){
+ const t0=S.t;S.t=Math.min(1500,S.t+min);
+ if(t0<840&&S.t>=840&&!guardHere()&&Math.random()<.45)S.guard={d:S.day,who:'mate',name:rnd(MATES),lk:Math.floor(Math.random()*6),items:mateGoods(),gone:false};
+ if(t0<1260&&S.t>=1260)setTimeout(()=>toast('21:00 – Nachtruhe. Du kannst jetzt schlafen.'),400);
+ if(t0<1380&&S.t>=1380)setTimeout(()=>toast('23:00 – Licht aus! Ab in die Koje.'),400);
+}
+function awakeOk(){if(lightsOut()){toast('Licht aus – jetzt hilft nur noch schlafen.');return false}return true}
+function ensureMeal(){const mi=mealNow();if(mi<0)return null;const k=S.day+'-'+mi;if(!S.meal||S.meal.k!==k)S.meal={k,ate:0,bread:0,st:0};return S.meal}
+const ingTxt=()=>`Vorrat: ${S.ing.obst||0} Obst · ${S.ing.zucker||0} Zucker · ${S.ing.brot||0} Brot`;
+const canBrew=()=>(S.ing.obst||0)>=2&&(S.ing.zucker||0)>=1&&(S.ing.brot||0)>=1;
+function pKantine(){
+ const mi=mealNow(),M=ensureMeal();
+ if(mi<0){const n=nextMeal();return`<div class="note wob"><span class="mk">Kantine zu.</span> ${n?`Nächstes Essen: ${n[2]} um ${hhmm(n[0])}.`:'Heute gibt’s nichts mehr. Morgen um 07:00 gibt’s Frühstück.'}</div>${n&&!lightsOut()?`<div class="row"><button class="ink" data-a="waitMeal">Warten bis ${hhmm(n[0])}</button><span class="sm">Die Zeit vergeht, Energie bleibt.</span></div>`:''}<p class="sm" style="margin-top:14px">${ingTxt()}</p>`}
+ const risk=R((.3+M.st*.25)*100);
+ return`<div class="note wob"><span class="mk">${MEALS[mi][2]} bis ${hhmm(MEALS[mi][1])}.</span> Olga klatscht Eintopf aufs Tablett. Der Wärter am Eingang guckt gerade aufs Handy…</div>
+ <div class="grid">
+ <div class="card wob"><span class="mk">Essen fassen</span><small>+4 Energie · 20 Minuten</small><button data-a="eat" ${M.ate?'disabled':''}>${M.ate?'Satt':'Essen'}</button></div>
+ <div class="card wob"><span class="mk">Brot einstecken</span><small>Für Knastwein. Fällt keinem auf.</small><button data-a="bread" ${M.bread?'disabled':''}>${M.bread?'Eingesteckt':'Einstecken'}</button></div>
+ <div class="card wob"><span class="mk">Obst klauen</span><small>Risiko ${risk} % · erwischt: −3 Respekt, −3 Kippen</small><button data-a="steal" ${M.st>=2?'disabled':''}>${M.st>=2?'Lieber nicht mehr':'Klauen'}</button></div>
+ </div><p class="sm" style="margin-top:12px">${ingTxt()}</p>`;
+}
+function brewBox(){
+ const b=S.brew;let s=`<h2>Klo & Knastwein</h2>`;
+ if(b&&S.day>=b.ready)return s+`<div class="row"><button class="ink" data-a="bottle">Knastwein abfüllen</button><span class="sm">Riecht wie Fußpilz, knallt wie Hölle. Ergibt 2× Knast-Schnaps.</span></div>`;
+ if(b)return s+`<p class="sm">Im Spülkasten gärt eine Tüte Knastwein. Fertig an Tag ${b.ready}.</p>`;
+ return s+`<div class="row"><button data-a="brew" ${canBrew()?'':'disabled'}>Im Spülkasten ansetzen</button><span class="sm">2 Obst + 1 Zucker + 1 Brot → nach 2 Tagen 2× Knast-Schnaps. ${ingTxt()}</span></div>`;
+}
+const STOCK={kaffee:[.85,2,4],pruno:[.2,1,1],spice:[.45,1,2],koks:[.2,1,1],roids:[.15,1,1]};
+function ensureStock(){if(S.stock&&S.stock.d===S.day)return S.stock.q;const q={};for(const[k,[c,a,b]]of Object.entries(STOCK))q[k]=Math.random()<c?a+Math.floor(Math.random()*(b-a+1)):0;S.stock={d:S.day,q};return q}
+
 /* ================= Korrupter Wärter ================= */
 const GOODS=[
  {id:'radio',n:'Kofferradio',p:12,day:1,t:'Heute +50 % Respekt aus Hofkämpfen. Die Jungs kommen zum Mithören: +3 Respekt.'},
@@ -725,6 +777,10 @@ const GOODS=[
  {id:'choc',n:'Tafel Schokolade',p:3,t:'+3 Energie sofort.'},
  {id:'pills',n:'Schmerztabletten',p:8,day:1,t:'Heute +20 Leben in jedem Kampf.'},
  {id:'mag',n:'Fitness-Heft',p:10,day:1,t:'Heute +50 % Trainings-XP.'},
+ {id:'zucker',n:'Zucker',p:3,ing:1,t:'Für Knastwein. Aus der Küche abgezweigt.'},
+ {id:'obst',n:'Obst',p:4,ing:1,t:'Für Knastwein. Leicht angegammelt – perfekt.'},
+ {id:'kaffee',n:'Knast-Kaffee',p:6,boost:1,t:'Booster: 15 s schnellere Puste.'},
+ {id:'spice',n:'Spice-Kippe',p:14,boost:1,t:'Booster: 10 s −45 % Schaden, aber alles wabert.'},
  {id:'chain',n:'Goldkette',p:60,acc:1,t:'Zum Anziehen. +10 % Respekt aus Siegen, solange du sie trägst.'},
  {id:'shades',n:'Sonnenbrille',p:25,acc:1,t:'Zum Anziehen. Cool bleiben.'},
  {id:'cap',n:'Basecap',p:15,acc:1,t:'Zum Anziehen.'},
@@ -736,7 +792,7 @@ const GOODS=[
 const G=id=>GOODS.find(g=>g.id===id);
 const buf=k=>!!(S.buf&&S.buf.d===S.day&&S.buf[k]);
 const guardHere=()=>!!(S.guard&&S.guard.d===S.day&&!S.guard.gone&&S.guard.items.length);
-function pickGoods(){const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const c=sh(GOODS.filter(g=>!g.acc)).slice(0,2),a=sh(GOODS.filter(g=>g.acc&&!S.acc.includes(g.id))).slice(0,2);return[...c,...a].map(g=>g.id)}
+function pickGoods(){const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const c=[...sh(GOODS.filter(g=>!g.acc&&!g.ing&&!g.boost)).slice(0,2),...(Math.random()<.4?[G('zucker')]:[])],a=sh(GOODS.filter(g=>g.acc&&!S.acc.includes(g.id))).slice(0,2);return[...c,...a].map(g=>g.id)}
 function buyGood(id){
  const g=G(id);if(!g||!guardHere()||!S.guard.items.includes(id)||S.kip<g.p)return;S.kip-=g.p;S.guard.items=S.guard.items.filter(x=>x!==id);let msg='';
  if(g.day){if(!S.buf||S.buf.d!==S.day)S.buf={d:S.day};S.buf[id]=1}
@@ -745,14 +801,17 @@ function buyGood(id){
  else if(id==='choc'){S.en+=3;msg='Lecker. +3 Energie.'}
  else if(id==='pills')msg='Heute tut nix weh. +20 Leben in Kämpfen.';
  else if(id==='mag')msg='Neue Übungstipps. Heute +50 % XP.';
+ else if(g.ing){S.ing[id]=(S.ing[id]||0)+1;msg='Für den Knastwein. '+ingTxt()+'.'}
+ else if(g.boost){S.inv[id]=Math.min(9,(S.inv[id]||0)+1);msg='Für den nächsten Kampf eingesteckt.'}
  else if(g.acc){if(!S.acc.includes(id))S.acc.push(id);const a=ACC.find(x=>x.k===id);S.look[a.g]=id;msg=`${g.n} angezogen. Im Spind kannst du es ab- und anlegen.`}
  note=`<span class="mk">Gekauft: ${g.n}.</span> ${msg}`;save();idleScene();renderPanel();
 }
 function guardCard(){
  if(!guardHere())return'';
- return`<div class="note wob"><span class="mk">Wärter Paul lehnt an deiner Zellentür:</span> „Psst. Hab da was reingeschmuggelt. Kostet aber.“</div>
- <div class="grid" style="margin-bottom:12px">${S.guard.items.map(id=>{const g=G(id);return`<div class="card wob"><span class="mk">${g.n}</span><small>${g.t}</small><small>${ICON.cig} ${g.p}${g.day?' · nur heute':g.acc?' · für immer':''}</small><button data-a="buyG" data-v="${id}" ${S.kip<g.p?'disabled':''}>Kaufen</button></div>`}).join('')}</div>
- <p style="margin:-4px 0 14px"><button data-a="guardOff" style="min-height:38px;box-shadow:none">„Verpiss dich, Paul.“</button></p>`;
+ const mate=S.guard.who==='mate';
+ return`<div class="note wob">${mate?`<span class="mk">${esc(S.guard.name)} aus Zelle ${3+S.day%9} schaut rein:</span> „Brauchst du was für Knastwein? Oder was zum Wachwerden?“`:'<span class="mk">Wärter Paul lehnt an deiner Zellentür:</span> „Psst. Hab da was reingeschmuggelt. Kostet aber.“'}</div>
+ <div class="grid" style="margin-bottom:12px">${S.guard.items.map(id=>{const g=G(id);return`<div class="card wob"><span class="mk">${g.n}</span><small>${g.t}</small><small>${ICON.cig} ${g.p}${g.day?' · nur heute':g.acc?' · für immer':g.ing?' · Zutat':g.boost?' · Booster':''}</small><button data-a="buyG" data-v="${id}" ${S.kip<g.p?'disabled':''}>Kaufen</button></div>`}).join('')}</div>
+ <p style="margin:-4px 0 14px"><button data-a="guardOff" style="min-height:38px;box-shadow:none">${mate?'„Danke, später.“':'„Verpiss dich, Paul.“'}</button></p>`;
 }
 const bufChips=()=>{const a=['radio','pills','mag'].filter(buf).map(k=>G(k).n);return a.length?`<div class="chips" style="margin-bottom:10px"><span class="chip"><b>Heute aktiv:</b> ${a.join(', ')}</span></div>`:''};
 
@@ -774,6 +833,7 @@ const EVENTS=[
  {w:1.2,m:()=>({t:'Muskelkater vom Training. Alles tut weh. −3 Energie.',a(){S.en=Math.max(0,S.en-3)}})},
  {w:1.5,c:()=>S.resp>=4,m:()=>({t:'Jemand erzählt rum, du hättest beim Kartenspielen geweint. −4 Respekt.',a(){S.resp-=4}})},
  {w:2,c:()=>!!S.eq,m:()=>{const w=W(S.eq);return{t:`Razzia! Wärter Krause zieht dein(e) ${w.n} unter der Matratze hervor.`,ch:[{l:'8 Kippen zustecken',ok:S.kip>=8,f(){S.kip-=8;return'Krause steckt die Kippen ein und guckt weg.'}},{l:'Abgeben',ok:true,f(){S.weap=S.weap.filter(x=>x!==w.id);S.eq='';return`${w.n} ist weg. Mist.`}}]}}},
+ {w:2.2,c:()=>!!S.brew,m:()=>({t:'Razzia! Krause schnüffelt am Klo: „Hier riecht’s nach Knastwein…“',ch:[{l:'6 Kippen zustecken',ok:S.kip>=6,f(){S.kip-=6;return'Er hält sich die Nase zu und geht weiter.'}},{l:'„Keine Ahnung, Chef.“',ok:true,f(){if(Math.random()<.5)return'Er findet nichts. Glück gehabt.';S.brew=null;return'Er fischt die Tüte aus dem Spülkasten. Alles weg.'}}]})},
  {w:1,m:()=>({t:'Du hast einen Wärter schief angeguckt. Einen Tag Einzelhaft. Im Block reden sie über dich. +3 Respekt.',a(){S.day++;S.resp+=3}})},
  {w:1.2,m:()=>({t:'Ein Wärter verkauft heimlich Proteinpulver. 10 Kippen?',ch:[{l:'Kaufen (10)',ok:S.kip>=10,f(){S.kip-=10;return'Schmeckt nach Kreide. Wirkt trotzdem.'+xpAdd('biz',22)+xpAdd('bru',22)}},{l:'Nee danke',ok:true,f(){return'Lieber nicht.'}}]})},
  {w:1,m:()=>({t:'Der Wärter will wissen, wer die Kippen schmuggelt. Fürs Petzen gibt’s 10 Kippen.',ch:[{l:'Petzen',ok:true,f(){S.kip+=10;S.resp=Math.max(0,S.resp-10);return'+10 Kippen. Aber im Hof redet keiner mehr mit dir. −10 Respekt.'}},{l:'Schweigen',ok:true,f(){S.resp+=4;return'Du hältst dicht. Das spricht sich rum. +4 Respekt.'}}]})},
@@ -783,10 +843,10 @@ const EVENTS=[
  {w:1,m:()=>{const o=bully();return{t:`Mitten in der Nacht packt dich ${o.n} am Kragen!`,ch:[{l:'Wehr dich!',ok:true,f(){return{fight:o,opts:{free:true,mult:1.2,why:'Nachtangriff',loseK:3}}}}]}}}];
 function pickEvent(){const L=EVENTS.filter(e=>!e.c||e.c());let r=Math.random()*L.reduce((a,e)=>a+e.w,0);for(const e of L){r-=e.w;if(r<=0)return e.m()}return L[0].m()}
 async function doSleep(){
- if(busy)return;busy=true;note='';tabsRender();renderPanel();
+ if(busy)return;if(!canSleep())return toast('Nachtruhe ist erst ab 21:00.');busy=true;note='';tabsRender();renderPanel();
  const me=scene.figs[0];Object.assign(me,{p:P.ko.slice(),x:44,y:152,sc:.55,zz:true,dir:1,prop:''});dirty=true;$('#stage').classList.add('night');
  for(let i=0;i<3;i++){fx(70+i*16,118-i*16,i%2?'Z':'z',16+i*5);await sleep(380)}
- const d=D();S.day++;S.en=d.en;S.kip+=1;S.guard=Math.random()<.4?{d:S.day,items:pickGoods(),gone:false}:null;const e=pickEvent();
+ const d=D();S.day++;S.t=420;S.en=d.en;S.kip+=1;S.guard=Math.random()<.4?{d:S.day,who:'paul',items:pickGoods(),gone:false}:null;const e=pickEvent();
  $('#stage').classList.remove('night');idleScene();
  if(e.ch){ev=e;save();renderPanel();return}
  const extra=e.a?e.a()||'':'';note=`<span class="mk">Tag ${S.day}.</span> ${e.t}${extra}`;busy=false;save();idleScene();tabsRender();renderPanel();
@@ -799,6 +859,7 @@ function evChoice(i){
 
 /* ================= Tattoo-Studio ================= */
 function startTat(id){
+ if(!awakeOk())return;
  const t=T(id);if(busy||!t||S.tat.some(x=>x.id===id)||S.kip<t.p||S.resp<t.req)return;
  if(!SLOTS.some(s=>!S.tat.some(x=>x.at===s.k)))return toast('Kein Platz mehr auf deinem Körper.');
  busy=true;tat={id,step:'pick',slot:'',prog:0};const me={p:F.fstand.slice(),x:200,y:214,dir:1,front:true,lk:{...myLook(),top:'none',pants:'shorts'},tt:S.tat.slice(),wp:''};scene.me=me;
@@ -806,7 +867,7 @@ function startTat(id){
 }
 async function chooseSlot(k){
  if(!tat||tat.step!=='pick'||S.tat.some(x=>x.at===k))return;const t=T(tat.id);if(S.kip<t.p)return;
- S.kip-=t.p;tat.slot=k;tat.step='ink';save();renderPanel();
+ S.kip-=t.p;tat.slot=k;tat.step='ink';advance(60);save();renderPanel();
  const f=scene.figs[0],J=joints(f.p,f),[x,y]=slotXf(k,J,true),w=toWorld(f,x,y),face=k==='gesicht'||k==='stirn'||k==='hals';
  await tw(cam,{x:w[0],y:w[1],s:face?5:4},650);
  const bz=setInterval(()=>fx(300,40+Math.random()*30,'bzzz',14),420);
@@ -818,10 +879,11 @@ async function endTat(){tat=null;busy=false;await tw(cam,{x:200,y:120,s:1},400);
 
 /* ================= Booster im Kampf ================= */
 const ITEMS=[
- {id:'kaffee',n:'Knast-Kaffee',s:'Kaffee',p:4,t:'15 s lang kommt deine Puste 60 % schneller zurück.',dur:1100,at:.72,word:'schlürf…'},
- {id:'pruno',n:'Knast-Schnaps',s:'Schnaps',p:6,t:'+25 Leben sofort, aber 8 s lang schwankt die Welt.',dur:1150,at:.72,word:'gluck gluck'},
- {id:'koks',n:'Koks',s:'Koks',p:15,t:'5 s lang unendlich Puste. Danach 6 s Absturz: Puste kommt kaum zurück.',dur:1300,at:.8,word:'*sniiiff*'},
- {id:'roids',n:'Steroide',s:'Steroide',p:20,t:'12 s lang +40 % Schaden. Die Spritze kostet 8 Leben.',dur:1400,at:.85,word:'PUMP!'}];
+ {id:'kaffee',n:'Knast-Kaffee',s:'Kaffee',p:5,t:'15 s lang kommt deine Puste 60 % schneller zurück.',dur:1100,at:.72,word:'schlürf…'},
+ {id:'pruno',n:'Knast-Schnaps',s:'Schnaps',p:10,t:'+25 Leben sofort, aber 8 s lang schwankt die Welt.',dur:1150,at:.72,word:'gluck gluck'},
+ {id:'spice',n:'Spice-Kippe',s:'Spice',p:12,t:'In Chemie getunkte Kippe. 10 s lang spürst du nix (−45 % Schaden), aber alles wabert und Links/Rechts beim Ausweichen sind vertauscht.',dur:1300,at:.62,word:'*hust hust*'},
+ {id:'koks',n:'Koks',s:'Koks',p:25,t:'4 s lang unendlich Puste. Danach 7 s Absturz: Puste kommt kaum zurück.',dur:1300,at:.8,word:'*sniiiff*'},
+ {id:'roids',n:'Steroide',s:'Steroide',p:35,t:'10 s lang +30 % Schaden. Die Spritze kostet 10 Leben.',dur:1400,at:.85,word:'PUMP!'}];
 const IT=id=>ITEMS.find(i=>i.id===id);
 const bon=k=>!!(fp&&fp.bf&&performance.now()<(fp.bf[k]||0));
 function useItem(id){
@@ -837,17 +899,18 @@ function applyItem(id){
  const{me,bf}=fp,now=performance.now();
  if(id==='kaffee'){bf.coffee=now+15000;fx(200,150,'Puste-Turbo!',20)}
  if(id==='pruno'){me.hp=Math.min(me.max,me.hp+25);bf.sway=now+8000;fx(200,150,'+25 Leben',22);if(fp.pvp)pvSend(['h'])}
- if(id==='koks'){bf.inf=now+5000;bf.crash=now+11000;me.p=me.pmax;flash.c='#fff';flash.o=.8;tw(flash,{o:0},450);fx(200,120,'UNENDLICH PUSTE',22,true)}
- if(id==='roids'){bf.roid=now+12000;me.hp=Math.max(1,me.hp-8);shake();fx(200,120,'PUMP!',30,true);fx(200,170,'−8 Leben',16);if(fp.pvp)pvSend(['h'])}
+ if(id==='koks'){bf.inf=now+4000;bf.crash=now+11000;me.p=me.pmax;flash.c='#fff';flash.o=.8;tw(flash,{o:0},450);fx(200,120,'UNENDLICH PUSTE',22,true)}
+ if(id==='spice'){bf.spice=now+10000;const st=$('#stage');[0,220,440].forEach(t=>setTimeout(()=>st.classList.toggle('night'),t));setTimeout(()=>st.classList.remove('night'),700);fx(200,120,'alles egal…',22,true)}
+ if(id==='roids'){bf.roid=now+10000;me.hp=Math.max(1,me.hp-10);shake();fx(200,120,'PUMP!',30,true);fx(200,170,'−10 Leben',16);if(fp.pvp)pvSend(['h'])}
 }
 function boostStep(dt){
  const{me,pl}=fp,now=performance.now(),bf=fp.bf||{};
  if(now<(bf.inf||0))me.p=me.pmax;
  else{const crash=now<(bf.crash||0),rate=me.reg*(pl.block?.5:1)*(now<(bf.coffee||0)?1.6:1)*(crash?.35:1);me.p=Math.min(me.pmax,me.p+rate*dt)}
- fp.sway=now<(bf.sway||0)?Math.sin(fp.time*2.2)*5:0;
+ fp.sway=now<(bf.spice||0)?Math.sin(fp.time*1.5)*9+Math.sin(fp.time*3.7)*3:now<(bf.sway||0)?Math.sin(fp.time*2.2)*5:0;
  fp.jit=now<(bf.inf||0)?(Math.random()-.5)*3:0;
 }
-const dmgMul=()=>bon('roid')?1.4:1;
+const dmgMul=()=>bon('roid')?1.3:1;
 function fpItemsUpdate(){for(const b of document.querySelectorAll('[data-fp=item]')){const n=S.inv[b.dataset.v]||0;b.disabled=n<1;const s=b.querySelector('small');if(s)s.textContent='×'+n}}
 function itemAnimSVG(){
  const ia=fp.ia;if(!ia)return'';const k=Math.min(1,(performance.now()-ia.t0)/ia.dur),skin=SK[S.look.skin],E=x=>x<0?0:x>1?1:x,ez=x=>{x=E(x);return x<.5?2*x*x:1-((-2*x+2)**2)/2};
@@ -868,6 +931,12 @@ function itemAnimSVG(){
   s+=`<g transform="translate(200,${f1(y)}) rotate(${f1(-32*tl)})">${cup}</g>`;
   if(ia.id==='kaffee')for(let i=0;i<3;i++)s+=`<path d="M${188+i*12},${f1(y-40)}q-6,-8 0,-16t0,-16" fill="none" stroke="#121212" stroke-width="1.6" opacity="${f1(1-tl)}"/>`;
   s+=`<path d="M60,330L170,${f1(y+8)}" class="lo" stroke-width="36"/><path d="M60,330L170,${f1(y+8)}" class="li" stroke="${skin}" stroke-width="30"/><circle cx="172" cy="${f1(y+6)}" r="21" fill="${skin}" stroke="#121212" stroke-width="3.6"/>`}
+ if(ia.id==='spice'){const y=330-112*up,tip=[186,y-36],lit=E((k-.18)/.3),sm=E((k-.55)/.45);
+  s+=`<path d="M${f1(tip[0])},${f1(tip[1])}L220,${f1(y-14)}" stroke="#121212" stroke-width="9" stroke-linecap="round"/><path d="M${f1(tip[0]+5)},${f1(tip[1]+3)}L214,${f1(y-17)}" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><path d="M${f1(tip[0]+1)},${f1(tip[1]+1)}l8,5" stroke="#8a8a8a" stroke-width="5.5" stroke-linecap="round"/>`;
+  s+=`<path d="M380,330L232,${f1(y-2)}" class="lo" stroke-width="36"/><path d="M380,330L232,${f1(y-2)}" class="li" stroke="${skin}" stroke-width="30"/><circle cx="230" cy="${f1(y-6)}" r="21" fill="${skin}" stroke="#121212" stroke-width="3.6"/>`;
+  if(k>.15&&k<.52){const lx=tip[0]-30+20*lit,ly=tip[1]+34-24*lit;s+=`<rect x="${f1(lx-8)}" y="${f1(ly)}" width="16" height="26" rx="3" fill="#fff" stroke="#121212" stroke-width="2.5"/><path d="M${f1(lx)},${f1(ly)}q-6,-9 0,-18q6,9 0,18z" fill="#fff" stroke="#121212" stroke-width="2"/>`}
+  if(k>.45)s+=`<circle cx="${f1(tip[0])}" cy="${f1(tip[1])}" r="5" fill="#fff" stroke="#121212" stroke-width="2"/>`;
+  if(sm>0)for(let i=0;i<5;i++){const a=i*1.3+k*2,rr=14+sm*36;s+=`<circle cx="${f1(200+Math.cos(a)*rr*1.4)}" cy="${f1(150+Math.sin(a)*rr*.6-sm*30)}" r="${f1(10+sm*16)}" fill="#fff" stroke="#121212" stroke-width="2" opacity="${f1(.9-sm*.7)}"/>`}}
  if(k>ia.at-.12&&k<ia.at+.05&&!ia.said){ia.said=true;fx(200,ia.id==='roids'?160:110,IT(ia.id).word,20)}
  return s;
 }
@@ -878,7 +947,7 @@ const BOOM=['KLATSCH!','BAM!','WUMMS!','ZACK!','PATSCH!','KRACH!'];
 const GUARD={L:{x:128,y:186,r:22},R:{x:272,y:186,r:22}};
 function startFP(o,opts={}){
  if(busy&&!opts.force)return;if(myCh)return toast('Du wartest auf ein Duell.');
- if(!opts.free){if(S.resp<o.req)return;if(S.en<3)return toast('Zu müde zum Kämpfen.');S.en-=3}
+ if(!opts.free){if(S.resp<o.req||!awakeOk())return;if(S.en<3)return toast('Zu müde zum Kämpfen.');S.en-=3;advance(30)}
  busy=true;save();const d=D(),tier=NPC.indexOf(o);
  const ph=d.hp+(buf('pills')?20:0),me={n:S.name||'Du',hp:ph,max:ph,p:d.sta*2,pmax:d.sta*2,reg:1.5+(S.st.aus.lv-1)*.12,dmg:d.dmg,kick:d.kick,def:d.def,dodge:d.dodge,crit:d.crit,w:W(S.eq)};
  const en={n:o.n,hp:o.hp,max:o.hp,dmg:o.dmg,heavy:R(o.kick*1.4),def:o.def,dodge:o.dodge,crit:o.crit,w:W(o.w),st:'idle',t:1.6,type:'',feint:false,bleed:0,bt:0,fig:{p:F.fguard.slice(),x:200,y:236,dir:1,sc:1.35,front:true,ox:0,lk:o.lk,tt:o.tt||[],wp:o.w||''}};
@@ -932,7 +1001,7 @@ function resolveHit(type,base){
   if(Math.random()<me.dodge*.015){d*=.5;txt='STREIFT '}else txt='FALSCHE SEITE '}
  if(pl.block){d*=type==='H'?.6:.2;txt='BLOCK '}
  else if(!txt&&Math.random()<en.crit/100){d*=1.6;txt='KRIT '}
- d=Math.max(1,R(d*(1-me.def/100)));me.hp-=d;
+ if(bon('spice'))d*=.55;d=Math.max(1,R(d*(1-me.def/100)));me.hp-=d;
  if(pl.block){shake();tw(arm,{oy:12},70).then(()=>tw(arm,{oy:0},120))}
  else{bigFist();flash.c='#121212';flash.o=.45;tw(flash,{o:0},320);shake();tw(arm,{oy:34},80).then(()=>tw(arm,{oy:0},200))}
  fx(200,150,txt+'−'+d,txt==='KRIT '?26:21);
@@ -974,7 +1043,7 @@ function pBlock(on){
 }
 async function pDodge(dir){
  if(!fp||fp.res||fp.intro)return;const{pl,me}=fp;if(pl.st!=='idle'||pl.block)return;if(me.p<1){fx(200,212,'keine Puste',15);return}
- if(performance.now()<(pl.stunUntil||0))return;me.p-=1;pl.st='dodge';pl.ddir=dir;if(fp.pvp)pvSend(['d',dir]);const w=dodgeWin(me.dodge),rc=dodgeRec(me.dodge),cur=fp;pl.invUntil=performance.now()+w*1000;
+ if(performance.now()<(pl.stunUntil||0))return;if(bon('spice'))dir=-dir;me.p-=1;pl.st='dodge';pl.ddir=dir;if(fp.pvp)pvSend(['d',dir]);const w=dodgeWin(me.dodge),rc=dodgeRec(me.dodge),cur=fp;pl.invUntil=performance.now()+w*1000;
  await tw(cam,{x:200+dir*72,r:-dir*4},Math.min(110,w*500));await new Promise(r=>setTimeout(r,Math.max(0,w*1000-110)));await tw(cam,{x:200,r:0},rc*1000);
  if(fp===cur&&pl.st==='dodge')pl.st='idle';
 }
@@ -1019,7 +1088,7 @@ function armsSVG(){
 }
 function fpHud(){
  const{me,en}=fp;
- return`<text x="12" y="17" class="hn">${esc(me.n)} · ${Math.max(0,R(me.hp))}</text>${barSVG(12,23,160,12,me.hp/me.max,false)}${barSVG(12,39,110,7,me.p/me.pmax,false)}<text x="128" y="46" class="hn" style="font-size:10px">Puste</text>${(()=>{const n=performance.now(),bf=fp.bf||{},L=[['inf','KOKS'],['crash','ABSTURZ'],['roid','ROIDS'],['coffee','KAFFEE'],['sway','BETRUNKEN']].filter(([k])=>n<(bf[k]||0)&&!(k==='crash'&&n<(bf.inf||0))).map(([k,t])=>t+' '+Math.ceil(((bf[k]||0)-n)/1000));return L.length?`<text x="12" y="62" class="hn" style="font-size:12px">${L.join(' · ')}</text>`:''})()}
+ return`<text x="12" y="17" class="hn">${esc(me.n)} · ${Math.max(0,R(me.hp))}</text>${barSVG(12,23,160,12,me.hp/me.max,false)}${barSVG(12,39,110,7,me.p/me.pmax,false)}<text x="128" y="46" class="hn" style="font-size:10px">Puste</text>${(()=>{const n=performance.now(),bf=fp.bf||{},L=[['inf','KOKS'],['spice','SPICE'],['crash','ABSTURZ'],['roid','ROIDS'],['coffee','KAFFEE'],['sway','BETRUNKEN']].filter(([k])=>n<(bf[k]||0)&&!(k==='crash'&&n<(bf.inf||0))).map(([k,t])=>t+' '+Math.ceil(((bf[k]||0)-n)/1000));return L.length?`<text x="12" y="62" class="hn" style="font-size:12px">${L.join(' · ')}</text>`:''})()}
 <text x="388" y="17" text-anchor="end" class="hn">${esc(en.n)} · ${Math.max(0,R(en.hp))}</text>${barSVG(228,23,160,12,en.hp/en.max,true)}`;
 }
 function pFP(){
@@ -1028,7 +1097,7 @@ function pFP(){
  if(res)return`<div class="result wob"><h2>${res.win?'Gewonnen!':'K.O.'}</h2><p>${res.win?`${esc(o.n)} liegt im Staub.`:`${esc(o.n)} hat dich zerlegt.`}</p><p class="mk" style="font-size:20px">${res.win?`+${res.r} Respekt · +${res.k} Kippen`:`−${res.r} Respekt${res.k?` · −${res.k} Kippen`:''}`}</p><button class="ink" data-a="fpBack">Zurück</button></div>`;
  return`<div class="fpc"><button data-fp="dodge" data-v="-1">◀ Weg</button><button data-fp="block">Block<small style="font-family:'Patrick Hand';font-size:13px">halten</small></button><button data-fp="dodge" data-v="1">Weg ▶</button></div>
  <div class="fpc4"><button data-fp="jab">Jab<small>1 Puste</small></button><button data-fp="hook">Haken<small>2 Puste</small></button><button data-fp="kick">Tritt<small>2,5 Puste</small></button><button data-fp="weap" ${me.w?'':'disabled'}>${me.w?esc(me.w.n.split(/[- ]/)[0]):'Waffe'}<small>${me.w?'3,5 Puste':'keine'}</small></button></div>
- ${ITEMS.some(i=>S.inv[i.id]>0)?`<div class="fpc4">${ITEMS.map((i,n)=>`<button data-fp="item" data-v="${i.id}" ${S.inv[i.id]>0?'':'disabled'}>${i.s}<small>×${S.inv[i.id]||0}</small></button>`).join('')}</div>`:'<p class="sm" style="margin:8px 0 0">Booster wie Kaffee, Koks oder Steroide gibt’s beim Schmuggler.</p>'}
+ ${ITEMS.some(i=>S.inv[i.id]>0)?`<div class="fpc4 fpc5">${ITEMS.map((i,n)=>`<button data-fp="item" data-v="${i.id}" ${S.inv[i.id]>0?'':'disabled'}>${i.s}<small>×${S.inv[i.id]||0}</small></button>`).join('')}</div>`:'<p class="sm" style="margin:8px 0 0">Booster wie Kaffee, Koks oder Steroide gibt’s beim Schmuggler.</p>'}
  ${fp.pvp?`<p class="sm"><b>Live gegen ${esc(o.n)}.</b> Jab kommt von seiner linken Faust (rechts bei dir), Haken von der anderen Seite – Tritt und Waffe von vorn. Wer ausweicht, macht den Angreifer offen für Konter.</p>`:''}
  <p class="sm">Holt er <b>links</b> aus, weich nach <b>rechts</b> aus – und umgekehrt. Dann ist er offen für einen Konter. Bei <b>!!</b> ist die Seite egal, aber Blocken hilft kaum. Dein Ausweichen-Wert macht das Zeitfenster größer. Tastatur: A/D ausweichen, S halten = Block, J Jab, K Haken, L Tritt, I Waffe. <button data-a="giveup" style="min-height:34px;font-size:15px;padding:2px 10px;box-shadow:none">Aufgeben</button></p>`;
 }
@@ -1075,7 +1144,7 @@ function pvDefend(aid,m,type,mul){
  if(pl.st==='dodge'&&now<pl.invUntil){const need=type==='L'?1:type==='R'?-1:0;if(!need||pl.ddir===need){fx(200,200,'AUSGEWICHEN!',18);pvSend(['r',aid,'dodge',0,me.hp,0]);return}if(Math.random()<me.dodge*.015){d*=.5;kind='graze'}}
  if(pl.block){d*=type==='H'?.6:.2;kind='block'}
  else{if(now<(pl.openUntil||0))d*=1.6;else if(WU[pl.st])d*=1.25;if(kind==='hit'&&Math.random()<en.crit/100){d*=1.7;crit=1}}
- d=Math.max(1,R(d*(1-me.def/100)));me.hp-=d;
+ if(bon('spice'))d*=.55;d=Math.max(1,R(d*(1-me.def/100)));me.hp-=d;
  if(m==='weap'&&en.w&&kind!=='block'){if(en.w.fx==='bleed'){me.bleed=3;fx(200,120,'DU BLUTEST',16)}if(en.w.fx==='stun'&&Math.random()<.4){pl.stunUntil=now+800;fx(200,120,'BETÄUBT',18)}}
  if(kind==='block'){shake();tw(arm,{oy:12},70).then(()=>tw(arm,{oy:0},120))}else{bigFist();flash.c='#121212';flash.o=.45;tw(flash,{o:0},320);shake();tw(arm,{oy:34},80).then(()=>tw(arm,{oy:0},200))}
  fx(200,150,(kind==='block'?'BLOCK ':kind==='graze'?'STREIFT ':crit?'KRIT ':'')+'−'+d,crit?26:21);
@@ -1276,7 +1345,14 @@ const ACT={
  equip(id){if(!S.weap.includes(id))return;S.eq=S.eq===id?'':id;save();idleScene();renderPanel()},
  tat:startTat,slot:chooseSlot,tatDone:endTat,
  tatCancel(){if(tat&&tat.step==='pick')endTat()},
- buyI(id){const i=IT(id);if(!i||S.kip<i.p||(S.inv[id]||0)>=5)return;S.kip-=i.p;S.inv[id]=(S.inv[id]||0)+1;save();toast(i.n+' eingesteckt.');renderPanel()},
+ buyI(id){const i=IT(id),q=ensureStock();if(!i||!q[id]||S.kip<i.p||(S.inv[id]||0)>=5)return;q[id]--;S.kip-=i.p;S.inv[id]=(S.inv[id]||0)+1;save();toast(i.n+' eingesteckt.');renderPanel()},
+ wait(){if(busy||!awakeOk())return;advance(60);save();refresh()},
+ waitMeal(){const n=nextMeal();if(busy||!n||!awakeOk())return;advance(n[0]-S.t);save();refresh()},
+ eat(){const M=ensureMeal();if(!M||M.ate)return;M.ate=1;S.en=Math.min(D().en,S.en+4);advance(20);toast('Mampf. +4 Energie.');save();refresh()},
+ bread(){const M=ensureMeal();if(!M||M.bread)return;M.bread=1;S.ing.brot=(S.ing.brot||0)+1;toast('Brot im Ärmel.');save();renderPanel()},
+ steal(){const M=ensureMeal();if(!M||M.st>=2)return;const risk=.3+M.st*.25;M.st++;advance(10);if(Math.random()>risk){const n=1+(Math.random()<.3?1:0);S.ing.obst=(S.ing.obst||0)+n;toast(`Unauffällig eingesteckt: ${n} Obst.`)}else{S.resp=Math.max(0,S.resp-3);S.kip=Math.max(0,S.kip-3);shake();toast('Erwischt! Der Wärter zieht dich am Ohr raus: −3 Respekt, −3 Kippen.')}save();refresh()},
+ brew(){if(!canBrew()||S.brew||!awakeOk())return;S.ing.obst-=2;S.ing.zucker-=1;S.ing.brot-=1;S.brew={ready:S.day+2};advance(15);note='<span class="mk">Knastwein angesetzt.</span> Die Tüte liegt im Spülkasten und gärt. In 2 Tagen fertig – wenn keine Razzia kommt.';save();refresh()},
+ bottle(){if(!S.brew||S.day<S.brew.ready)return;S.brew=null;S.inv.pruno=Math.min(9,(S.inv.pruno||0)+2);note='<span class="mk">Abgefüllt!</span> 2× Knast-Schnaps für den nächsten Kampf.';save();refresh()},
  buyG:buyGood,guardOff(){if(S.guard){S.guard.gone=true;note='Paul zuckt mit den Schultern und schlurft weiter.';save();idleScene();renderPanel()}},
  ward(){if(busy)return;ward=true;busy=true;note='';tabsRender();setScene('cell',[{p:F.fstand.slice(),x:200,y:214,dir:1,front:true,lk:myLook(),tt:S.tat.slice(),wp:S.eq}]);renderPanel();tw(cam,{x:200,y:146,s:1.6},450)},
  look(v){if(!ward)return;const[k,val]=String(v).split(':');S.look[k]=k==='skin'?+val:val;S.look=normLook(S.look);scene.figs[0].lk=myLook();dirty=true;save();renderPanel()},
@@ -1296,7 +1372,7 @@ document.addEventListener('keydown',e=>{
  if(!fp||fp.res||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
  if(k==='a'||k==='arrowleft'){e.preventDefault();pDodge(-1)}else if(k==='d'||k==='arrowright'){e.preventDefault();pDodge(1)}
  else if((k==='s'||k==='arrowdown')&&!e.repeat){e.preventDefault();fp.keyBlock=true;pBlock(true)}
- else if(k>='1'&&k<='4'){const it=ITEMS[+k-1];if(it)useItem(it.id)}
+ else if(k>='1'&&k<='5'){const it=ITEMS[+k-1];if(it)useItem(it.id)}
  else if(k==='j')pAct('jab');else if(k==='k')pAct('hook');else if(k==='l')pAct('kick');else if(k==='i')pAct('weap');
 });
 document.addEventListener('keyup',e=>{if(tr&&(e.code==='Space'||e.key==='Enter'))mgUp();const k=e.key.toLowerCase();if(fp&&(k==='s'||k==='arrowdown')){fp.keyBlock=false;pBlock(false)}});

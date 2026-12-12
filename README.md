@@ -13,8 +13,11 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 ## Was drin ist
 
 - **Zelle:** sechs Übungen mit je eigenem Minispiel (Timing, Halten, Reaktion, Rhythmus, Hämmern, Links-Rechts). Dazu ein Spind für den Look, Rauchen am Gitterfenster in Ego-Perspektive und Schlafen mit zufälligen Nacht-Events.
+- **Tagesablauf:** Die Uhr läuft mit, jede Aktion kostet Zeit (Training 45 Min, Kampf 30 Min, Kippenpause 10 Min …). Essen gibt's um 07:00, 12:00 und 18:00, Nachtruhe ist ab 21:00, und um 23:00 geht das Licht aus. Schlafen geht nur nachts, also lohnt sich tagsüber die Kippenpause.
+- **Kantine:** nur zu den Essenszeiten offen. Essen fassen (+4 Energie), Brot einstecken, Obst klauen (mit Risiko).
+- **Knastwein:** 2 Obst + 1 Zucker + 1 Brot im Spülkasten vom Klo ansetzen, nach 2 Tagen 2× Knast-Schnaps abfüllen. Vorsicht vor Razzien. Zucker und Obst verkaufen auch Zellen-Kumpels, die nachmittags manchmal vorbeischauen.
 - **Hof:** zehn Gegner, Boxkämpfe in Ego-Perspektive mit Jab, Haken, Tritt, Waffe, Block und Ausweichen nach Richtung.
-- **Schmuggler (Dusche):** selbstgebaute Waffen und Booster für den Kampf: Knast-Kaffee, Knast-Schnaps, Koks und Steroide, jeweils mit eigener Animation in der Ego-Perspektive.
+- **Schmuggler (Dusche):** selbstgebaute Waffen und Booster für den Kampf: Knast-Kaffee, Knast-Schnaps, Spice-Kippe, Koks und Steroide, jeweils mit eigener Animation in der Ego-Perspektive. Das Angebot wechselt täglich, und die starken Sachen sind selten.
 - **Tattoo (Zelle 7):** Nadel-Nina sticht neun Motive an neun Körperstellen, mit Zoom und Stech-Animation.
 - **Wärter Paul:** kommt manchmal morgens vorbei und verkauft Schmuggelware für einen Tag (Radio, Energydrink …) oder Klamotten für immer (Goldkette, Sonnenbrille …).
 - **Werte:** Bizeps, Brust, Rücken, Beine, Bauch, Ausdauer.
@@ -22,7 +25,7 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 ## Steuerung
 
 - **Training:** Leertaste oder die Pfeiltasten ← →.
-- **Kampf:** A/D zum Ausweichen, S gedrückt halten zum Blocken, J Jab, K Haken, L Tritt, I Waffe, 1–4 Booster. Auf dem Handy gibt es Buttons.
+- **Kampf:** A/D zum Ausweichen, S gedrückt halten zum Blocken, J Jab, K Haken, L Tritt, I Waffe, 1–5 Booster. Auf dem Handy gibt es Buttons.
 
 ## Online mit Freunden
 
