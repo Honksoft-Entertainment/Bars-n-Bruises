@@ -24,7 +24,19 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 - **Training:** Leertaste oder die Pfeiltasten ← →.
 - **Kampf:** A/D zum Ausweichen, S gedrückt halten zum Blocken, J Jab, K Haken, L Tritt, I Waffe. Auf dem Handy gibt es Buttons.
 
+## Online mit Freunden
+
+Im Tab **Online** auf „Block eröffnen“ tippen. Freunde scannen den QR-Code oder öffnen den Link und landen im selben Hof, wo ihr euch gegenseitig herausfordern könnt. Ein Konto braucht man nicht.
+
+Auf GitHub Pages verbinden sich die Browser direkt miteinander, über [PeerJS](https://peerjs.com/): Die Spieler finden sich über den kostenlosen PeerJS-Server, und wenn eine direkte Verbindung nicht klappt (zum Beispiel im Mobilfunk), springen die TURN-Server von PeerJS ein. Wer den Block eröffnet, ist der Gastgeber. Geht er raus, übernimmt automatisch ein anderer.
+
+## Dateien
+
+- `index.html`: das ganze Spiel
+- `peerjs.min.js`: PeerJS 1.5.5 (MIT, siehe `peerjs-LICENSE.txt`) für den Online-Modus
+- `qrcode.js`: qrcode-generator 1.4.4 (MIT) für den QR-Code
+
 ## Hinweise
 
-- Außerhalb von Claude speichert das Spiel den Spielstand nur im Browser (localStorage).
-- Online-Duelle per QR-Code und das Speichern im Konto laufen über Funktionen von Claude-Artifacts und gehen nur in der Claude-Version.
+- Außerhalb von Claude liegt der Spielstand nur im jeweiligen Browser (localStorage).
+- In der Claude-Version laufen Online-Modus und Speichern über Claude-Artifacts statt über PeerJS.

@@ -1003,10 +1003,57 @@ const nm=v=>String(v||'Häftling').replace(/[\u0000-\u001f]/g,'').slice(0,20)||'
 const num=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,R(v))):d};
 function cleanF(f){f=f&&typeof f==='object'?f:{};return{hp:num(f.hp,10,5000,40),dmg:num(f.dmg,1,999,5),kick:num(f.kick,1,999,7),def:num(f.def,0,60,0),dodge:num(f.dodge,0,45,3),crit:num(f.crit,0,60,5),sta:num(f.sta,1,30,4),w:W(f.w)?f.w:'',tt:normTat(f.tt).slice(0,9),lk:normLook(f.lk),r:num(f.r,0,1e6,0),lv:num(f.lv,6,999,6)}}
 function pushPresence(){if(!nroom)return;const d=D();pubF={hp:d.hp,dmg:d.dmg,kick:d.kick,def:d.def,dodge:d.dodge,crit:d.crit,sta:d.sta,w:S.eq,tt:S.tat.slice(0,9),lk:S.look,r:S.resp,lv:lvl()};nroom.presence({n:nm(S.name),f:pubF}).catch(()=>{})}
-const roomUrl=c=>ART_URL+'#'+c;
+/* ---------- Online ohne Claude: Browser-zu-Browser über PeerJS (z. B. auf GitHub Pages) ---------- */
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function loadPeer(){if(window.Peer)return true;for(const u of['peerjs.min.js','https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js']){try{await loadScript(u);if(window.Peer)return true}catch(e){}}return false}
+const PCFG=()=>window.__bnbPeer||{debug:0};
+function makePeerRoom(){return{join(code){const R=peerRoom(code);return R._ready.then(()=>R)}}}
+function peerRoom(code){
+ const rid='bnb-'+code;let peer=null,host=false,hostConn=null,conns=new Map(),seen=new Map(),lastHost=0,pres={},state={},subs=[],errs=[],myId='',left=false,tries=0,ok,no;
+ const hb=setInterval(()=>{if(left||!peer)return;const now=Date.now();if(host){for(const[id,t]of seen)if(now-t>8000){const c=conns.get(id);try{c&&c.close()}catch(x){}conns.delete(id);seen.delete(id);delete state[id]}bcast()}else if(hostConn&&hostConn.open){try{hostConn.send({t:'p',p:pres})}catch(x){}if(lastHost&&now-lastHost>8000){lastHost=0;rehost()}}},2500);
+ const ready=new Promise((a,b)=>{ok=a;no=b});
+ const okObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ let lastE='';const emit=()=>{state[myId]=pres;const key=myId+JSON.stringify(state);if(key===lastE)return;lastE=key;const peers=Object.entries(state).filter(([id,p])=>id&&okObj(p)).slice(0,24).map(([id,p])=>({peer:id,sameTab:id===myId,isMe:id===myId,kind:'viewer',guest:false,by:null,presence:p}));for(const f of subs)try{f({peers,joined:[],left:[],updated:[]})}catch(e){}};
+ const bcast=()=>{state[myId]=pres;const m={t:'s',s:state};for(const c of conns.values())if(c.open)try{c.send(m)}catch(e){}emit()};
+ const small=d=>{try{return JSON.stringify(d).length<16000}catch(e){return false}};
+ function opened(id){myId=id;tries=0;ok()}
+ function asHost(){
+  if(left)return;host=true;peer=new Peer(rid,PCFG());
+  peer.on('open',id=>{conns=new Map();state={};opened(id);bcast()});
+  peer.on('connection',c=>{
+   c.on('open',()=>{if(conns.size>=12){c.close();return}conns.set(c.peer,c);seen.set(c.peer,Date.now());bcast()});
+   c.on('data',d=>{seen.set(c.peer,Date.now());if(d&&d.t==='p'&&okObj(d.p)&&small(d.p)){const ch=JSON.stringify(state[c.peer])!==JSON.stringify(d.p);state[c.peer]=d.p;if(ch)bcast()}});
+   const gone=()=>{conns.delete(c.peer);seen.delete(c.peer);delete state[c.peer];bcast()};c.on('close',gone);c.on('error',gone);
+  });
+  peer.on('error',e=>{if(e&&e.type==='unavailable-id'){try{peer.destroy()}catch(x){}asClient()}else fail()});
+  peer.on('disconnected',()=>{if(!left)try{peer.reconnect()}catch(x){}});
+ }
+ function asClient(){
+  if(left)return;host=false;peer=new Peer(PCFG());
+  peer.on('open',id=>{const c=peer.connect(rid,{reliable:true});hostConn=c;
+   c.on('open',()=>{opened(id);lastHost=Date.now();c.send({t:'p',p:pres});emit()});
+   c.on('data',d=>{lastHost=Date.now();if(d&&d.t==='s'&&okObj(d.s)&&small(d.s)){const n=JSON.stringify(d.s);if(n!==hostConn._last){hostConn._last=n;state=d.s;emit()}}});
+   c.on('close',()=>{if(!left)rehost()});
+  });
+  peer.on('error',e=>{if(e&&e.type==='peer-unavailable')rehost();else fail()});
+ }
+ function rehost(){try{peer&&peer.destroy()}catch(x){}peer=null;hostConn=null;state={};if(left)return;emit();setTimeout(asHost,300+Math.random()*1500)}
+ function fail(){if(left)return;if(++tries>6){no({code:'upstream_error'});for(const f of errs)try{f({code:'upstream_error'})}catch(x){}return}rehost()}
+ const to=setTimeout(()=>no({code:'Zeitüberschreitung'}),15000);ready.then(()=>clearTimeout(to),()=>{left=true;clearInterval(hb);try{peer&&peer.destroy()}catch(x){}});
+ asHost();
+ return{name:code,_ready:ready,
+  presence(patch){for(const k in patch){if(patch[k]===null)delete pres[k];else pres[k]=patch[k]}pres={...pres};if(host)bcast();else{if(hostConn&&hostConn.open)try{hostConn.send({t:'p',p:pres})}catch(x){}emit()}return Promise.resolve()},
+  onPeers(fn,onErr){subs.push(fn);if(onErr)errs.push(onErr);setTimeout(()=>{lastE='';emit()},0);return()=>{subs=subs.filter(x=>x!==fn)}},
+  peers(){return Object.entries(state).map(([id,p])=>({peer:id,sameTab:id===myId,isMe:id===myId,kind:'viewer',presence:p||{}}))},
+  connected(){return!!peer&&!peer.disconnected},
+  leave(){left=true;clearInterval(hb);subs=[];errs=[];try{peer&&peer.destroy()}catch(x){}return Promise.resolve()}};
+}
+const roomUrl=c=>(IN_CLAUDE?ART_URL:location.href.split('#')[0])+'#'+c;
 function qrSrc(u){try{if(typeof qrcode!=='function')return'';const q=qrcode(0,'M');q.addData(u);q.make();return q.createDataURL(5,6)}catch(e){return''}}
 async function initRoom(){
- if(window.claude&&claude.use){try{room=await claude.use('room')}catch(e){room=null}}
+ if(IN_CLAUDE){try{room=await claude.use('room')}catch(e){room=null}}
+ else{if(typeof qrcode!=='function')await loadScript('qrcode.js').catch(()=>{});if(await loadPeer())room=makePeerRoom()}
  roomTried=true;if(room&&pendingCode)joinRoom(pendingCode);else if(tab==='online'&&!fp)renderPanel();
 }
 async function joinRoom(code){
@@ -1064,8 +1111,8 @@ function pOnline(){
  if(pvpS)return pvpPanel();
  const nameRow=`<h2>Dein Name</h2><form class="row" id="nameEdit"><input id="nameIn2" maxlength="20" value="${esc(S.name)}" style="flex:1;min-width:160px"><button type="submit">Ändern</button></form>`;
  if(!roomTried)return`<div class="note wob">Verbinde mit dem Zellenblock…</div>${nameRow}`;
- if(!room)return`<div class="note wob"><span class="mk">Online geht hier gerade nicht.</span><br>Mitspielen klappt, wenn dieses Spiel über „Teilen“ oben mit deinen Freunden geteilt ist und sie bei Claude angemeldet sind. Alleine spielen geht natürlich trotzdem.</div>${nameRow}`;
- if(!nroom)return`<h2>Zellenblock</h2><div class="note wob">Eröffne einen Block und lass deine Freunde den QR-Code scannen – oder gib ihren Code ein. Im Block seht ihr euch im Hof und könnt euch duellieren.</div>
+ if(!room)return`<div class="note wob"><span class="mk">Online geht hier gerade nicht.</span><br>${IN_CLAUDE?'Mitspielen klappt, wenn dieses Spiel über „Teilen“ oben mit deinen Freunden geteilt ist und sie bei Claude angemeldet sind.':'Die Verbindungs-Bibliothek konnte nicht geladen werden. Prüf deine Internetverbindung und lade die Seite neu.'} Alleine spielen geht natürlich trotzdem.</div>${nameRow}`;
+ if(!nroom)return`<h2>Zellenblock</h2><div class="note wob">Eröffne einen Block und lass deine Freunde den QR-Code scannen – oder gib ihren Code ein. Im Block seht ihr euch im Hof und könnt euch duellieren.${IN_CLAUDE?'':' Kein Konto nötig, ihr verbindet euch direkt miteinander.'}</div>
   <div class="row"><button class="ink" data-a="create" ${joining?'disabled':''}>Block eröffnen</button></div>
   <form class="row" id="joinForm" style="margin-top:12px"><input id="codeIn" placeholder="Code, z. B. block-7k2q" autocomplete="off" style="flex:1;min-width:160px"><button type="submit" ${joining?'disabled':''}>Beitreten</button></form>${nameRow}`;
  const url=roomUrl(curCode),src=qrSrc(url),o=others(),inc=Object.values(incoming);
@@ -1117,6 +1164,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
  if(id==='nameEdit'){const v=$('#nameIn2').value.trim();if(v){S.name=v.slice(0,20);save();toast('Name geändert');idleScene()}}
  if(id==='nameForm'){const v=$('#nameIn').value.trim();S.name=(v||$('#nameIn').placeholder).slice(0,20);note='Willkommen im Block, '+esc(S.name)+'. Trainier erst mal. Dann ab in den Hof.';$('#modal').classList.remove('on');save();refresh()}
 });
+addEventListener('pagehide',()=>{if(nroom&&!IN_CLAUDE)try{nroom.leave()}catch(e){}});
 addEventListener('hashchange',()=>{const m=/^#(block-[a-z0-9]{3,12})$/.exec(location.hash);if(m&&m[1]!==curCode){if(!busy)tab='online';if(room)joinRoom(m[1]);else pendingCode=m[1];if(!busy)refresh()}});
 
 /* ================= Start ================= */
