@@ -14,7 +14,7 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 
 - **Zelle:** sechs Übungen mit je eigenem Minispiel (Timing, Halten, Reaktion, Rhythmus, Hämmern, Links-Rechts). Dazu ein Spind für den Look, Rauchen am Gitterfenster in Ego-Perspektive und Schlafen mit zufälligen Nacht-Events.
 - **Hof:** zehn Gegner, Boxkämpfe in Ego-Perspektive mit Jab, Haken, Tritt, Waffe, Block und Ausweichen nach Richtung.
-- **Schmuggler (Dusche):** selbstgebaute Waffen.
+- **Schmuggler (Dusche):** selbstgebaute Waffen und Booster für den Kampf: Knast-Kaffee, Knast-Schnaps, Koks und Steroide, jeweils mit eigener Animation in der Ego-Perspektive.
 - **Tattoo (Zelle 7):** Nadel-Nina sticht neun Motive an neun Körperstellen, mit Zoom und Stech-Animation.
 - **Wärter Paul:** kommt manchmal morgens vorbei und verkauft Schmuggelware für einen Tag (Radio, Energydrink …) oder Klamotten für immer (Goldkette, Sonnenbrille …).
 - **Werte:** Bizeps, Brust, Rücken, Beine, Bauch, Ausdauer.
@@ -22,7 +22,7 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 ## Steuerung
 
 - **Training:** Leertaste oder die Pfeiltasten ← →.
-- **Kampf:** A/D zum Ausweichen, S gedrückt halten zum Blocken, J Jab, K Haken, L Tritt, I Waffe. Auf dem Handy gibt es Buttons.
+- **Kampf:** A/D zum Ausweichen, S gedrückt halten zum Blocken, J Jab, K Haken, L Tritt, I Waffe, 1–4 Booster. Auf dem Handy gibt es Buttons.
 
 ## Online mit Freunden
 

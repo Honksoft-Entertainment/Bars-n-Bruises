@@ -215,9 +215,9 @@ function normLook(l){l=l&&typeof l==='object'?l:{};const o={...DEF_LOOK,head:'',
 function covered(lk,slot){const t=TOPS.find(x=>x.k===(lk.top||'none'));if(t&&t.cv.includes(slot))return true;return slot==='bein'&&(lk.pants||'jog')!=='shorts'}
 function shade(c){if(c[0]!=='#')return c;const n=parseInt(c.slice(1),16);return'#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*.82).toString(16).padStart(2,'0')).join('')}
 /* ================= Spielstand ================= */
-const fresh=()=>({name:'',day:1,en:16,resp:0,kip:10,st:Object.fromEntries(STATS.map(s=>[s.k,{lv:1,xp:0}])),weap:[],eq:'',tat:[],look:{...DEF_LOOK},acc:[],guard:null,buf:null,wins:0,loss:0,pvpW:0,pvpL:0,beat:{},savedAt:0});
+const fresh=()=>({name:'',day:1,en:16,resp:0,kip:10,st:Object.fromEntries(STATS.map(s=>[s.k,{lv:1,xp:0}])),weap:[],eq:'',tat:[],look:{...DEF_LOOK},acc:[],guard:null,buf:null,inv:{},wins:0,loss:0,pvpW:0,pvpL:0,beat:{},savedAt:0});
 function normTat(arr){const out=[];for(const x of Array.isArray(arr)?arr:[]){const id=typeof x==='string'?x:x&&x.id;if(!T(id)||out.some(o=>o.id===id))continue;let at=typeof x==='object'&&x.at;if(!SLOTS.some(s=>s.k===at)||out.some(o=>o.at===at)){at=T(id).d;if(out.some(o=>o.at===at)){const fr=SLOTS.find(s=>!out.some(o=>o.at===s.k));if(!fr)continue;at=fr.k}}out.push({id,at})}return out}
-function norm(o){const s=Object.assign(fresh(),o||{});for(const x of STATS){const v=s.st[x.k];if(!v||typeof v.lv!=='number')s.st[x.k]={lv:1,xp:0}}if(!Array.isArray(s.weap))s.weap=[];s.tat=normTat(s.tat);s.look=normLook(s.look);if(!Array.isArray(s.acc))s.acc=[];s.acc=s.acc.filter(k=>ACC.some(a=>a.k===k));if(!s.beat||typeof s.beat!=='object')s.beat={};return s}
+function norm(o){const s=Object.assign(fresh(),o||{});for(const x of STATS){const v=s.st[x.k];if(!v||typeof v.lv!=='number')s.st[x.k]={lv:1,xp:0}}if(!Array.isArray(s.weap))s.weap=[];s.tat=normTat(s.tat);s.look=normLook(s.look);if(!Array.isArray(s.acc))s.acc=[];if(!s.inv||typeof s.inv!=='object')s.inv={};s.acc=s.acc.filter(k=>ACC.some(a=>a.k===k));if(!s.beat||typeof s.beat!=='object')s.beat={};return s}
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem('knastkoenig1')||'null');if(j&&j.st)S=norm(j)}catch(e){}
 
@@ -493,7 +493,7 @@ function overSVG(){
 const toWorld=(f,x,y)=>[f.x+(f.ox||0)+f.dir*(f.sc||1)*(x-100),f.y+(f.oy||0)+(f.sc||1)*(y-180)];
 const sx=x=>(x-cam.x)*cam.s+200,sy=y=>(y-cam.y)*cam.s+120;
 function draw(){
- $('#cam').setAttribute('transform',`translate(200,120) rotate(${f1(cam.r)}) scale(${f1(cam.s)}) translate(${f1(-cam.x)},${f1(-cam.y)})`);
+ const sw=mode==='fp'&&fp?(fp.sway||0):0,jt=mode==='fp'&&fp?(fp.jit||0):0;$('#cam').setAttribute('transform',`translate(${f1(200+jt)},120) rotate(${f1(cam.r+sw)}) scale(${f1(cam.s)}) translate(${f1(-cam.x+sw*3)},${f1(-cam.y)})`);
  if(mode==='smoke'&&smk){$('#figs').innerHTML='';$('#over').innerHTML='';$('#arms').innerHTML=smokeSVG();$('#hud').innerHTML=''}
  else if(mode==='fp'&&fp){if(fp.spK!==fp.sb+'/'+seed){fp.spK=fp.sb+'/'+seed;fp.spS=fp.specs.map(figSVG).join('')}$('#figs').innerHTML=fp.spS+figSVG(fp.en.fig);$('#over').innerHTML=fpOver();$('#arms').innerHTML=armsSVG();$('#hud').innerHTML=fpHud()}
  else{$('#figs').innerHTML=scene.figs.map(figSVG).join('');$('#over').innerHTML=overSVG();$('#arms').innerHTML='';$('#hud').innerHTML=hudSVG()}
@@ -596,7 +596,8 @@ function pHof(){
 function pDealer(){
  const wc=w=>{const own=S.weap.includes(w.id),lock=S.resp<w.req;return`<div class="card wob"><span class="mk">${w.n}</span><small>+${w.d} Schaden · ${w.t}</small><small>${ICON.cig} ${w.p}${w.req?` · ab ${w.req} Respekt`:''}</small>${own?`<button data-a="equip" data-v="${w.id}" class="${S.eq===w.id?'ink':''}">${S.eq===w.id?'In der Hand':'Nehmen'}</button>`:`<button data-a="buyW" data-v="${w.id}" ${lock||S.kip<w.p?'disabled':''}>Kaufen</button>`}</div>`};
   return`<div class="note wob">Du hast ${ICON.cig} <b class="mk">${S.kip}</b> Kippen. Eine Waffe in der Hand zählt immer – auch im Ego-Kampf siehst du sie in deiner Faust. Tattoos gibt's nebenan bei Nadel-Nina.</div>
- <h2>Selbstgebaute Waffen</h2><div class="grid">${WEAP.map(wc).join('')}</div>`;
+ <h2>Selbstgebaute Waffen</h2><div class="grid">${WEAP.map(wc).join('')}</div>
+ <h2>Booster für den Kampf</h2><p class="sm" style="margin-top:-4px">Im Kampf mit den Buttons unten (oder Tasten 1–4) einsetzen. Dauert kurz – in der Zeit bist du verwundbar. Höchstens 5 pro Sorte.</p><div class="grid">${ITEMS.map(i=>`<div class="card wob"><span class="mk">${i.n}</span><small>${i.t}</small><small>${ICON.cig} ${i.p} · du hast ${S.inv[i.id]||0}</small><button data-a="buyI" data-v="${i.id}" ${S.kip<i.p||(S.inv[i.id]||0)>=5?'disabled':''}>Kaufen</button></div>`).join('')}</div>`;
 }
 function pTattoo(){
  if(tat)return pTat();
@@ -815,6 +816,62 @@ async function chooseSlot(k){
 }
 async function endTat(){tat=null;busy=false;await tw(cam,{x:200,y:120,s:1},400);refresh()}
 
+/* ================= Booster im Kampf ================= */
+const ITEMS=[
+ {id:'kaffee',n:'Knast-Kaffee',s:'Kaffee',p:4,t:'15 s lang kommt deine Puste 60 % schneller zurück.',dur:1100,at:.72,word:'schlürf…'},
+ {id:'pruno',n:'Knast-Schnaps',s:'Schnaps',p:6,t:'+25 Leben sofort, aber 8 s lang schwankt die Welt.',dur:1150,at:.72,word:'gluck gluck'},
+ {id:'koks',n:'Koks',s:'Koks',p:15,t:'5 s lang unendlich Puste. Danach 6 s Absturz: Puste kommt kaum zurück.',dur:1300,at:.8,word:'*sniiiff*'},
+ {id:'roids',n:'Steroide',s:'Steroide',p:20,t:'12 s lang +40 % Schaden. Die Spritze kostet 8 Leben.',dur:1400,at:.85,word:'PUMP!'}];
+const IT=id=>ITEMS.find(i=>i.id===id);
+const bon=k=>!!(fp&&fp.bf&&performance.now()<(fp.bf[k]||0));
+function useItem(id){
+ if(!fp||fp.res||fp.intro)return;const it=IT(id),{pl,arm}=fp,now=performance.now();if(!it||!(S.inv[id]>0))return;
+ if(pl.st!=='idle'||pl.block||now<(pl.stunUntil||0))return;
+ S.inv[id]--;save();fpItemsUpdate();pl.st='item';fp.bf=fp.bf||{};fp.ia={id,t0:now,dur:it.dur,done:false};const cur=fp;
+ if(fp.pvp)pvSend(['i',id]);
+ tw(arm.L,{x:70,y:330,r:22},180);
+ setTimeout(()=>{if(fp!==cur||fp.res)return;applyItem(id)},it.dur*it.at);
+ setTimeout(()=>{if(fp!==cur)return;fp.ia=null;if(!fp.res){tw(arm.L,GUARD.L,200);if(pl.st==='item')pl.st='idle'}},it.dur);
+}
+function applyItem(id){
+ const{me,bf}=fp,now=performance.now();
+ if(id==='kaffee'){bf.coffee=now+15000;fx(200,150,'Puste-Turbo!',20)}
+ if(id==='pruno'){me.hp=Math.min(me.max,me.hp+25);bf.sway=now+8000;fx(200,150,'+25 Leben',22);if(fp.pvp)pvSend(['h'])}
+ if(id==='koks'){bf.inf=now+5000;bf.crash=now+11000;me.p=me.pmax;flash.c='#fff';flash.o=.8;tw(flash,{o:0},450);fx(200,120,'UNENDLICH PUSTE',22,true)}
+ if(id==='roids'){bf.roid=now+12000;me.hp=Math.max(1,me.hp-8);shake();fx(200,120,'PUMP!',30,true);fx(200,170,'−8 Leben',16);if(fp.pvp)pvSend(['h'])}
+}
+function boostStep(dt){
+ const{me,pl}=fp,now=performance.now(),bf=fp.bf||{};
+ if(now<(bf.inf||0))me.p=me.pmax;
+ else{const crash=now<(bf.crash||0),rate=me.reg*(pl.block?.5:1)*(now<(bf.coffee||0)?1.6:1)*(crash?.35:1);me.p=Math.min(me.pmax,me.p+rate*dt)}
+ fp.sway=now<(bf.sway||0)?Math.sin(fp.time*2.2)*5:0;
+ fp.jit=now<(bf.inf||0)?(Math.random()-.5)*3:0;
+}
+const dmgMul=()=>bon('roid')?1.4:1;
+function fpItemsUpdate(){for(const b of document.querySelectorAll('[data-fp=item]')){const n=S.inv[b.dataset.v]||0;b.disabled=n<1;const s=b.querySelector('small');if(s)s.textContent='×'+n}}
+function itemAnimSVG(){
+ const ia=fp.ia;if(!ia)return'';const k=Math.min(1,(performance.now()-ia.t0)/ia.dur),skin=SK[S.look.skin],E=x=>x<0?0:x>1?1:x,ez=x=>{x=E(x);return x<.5?2*x*x:1-((-2*x+2)**2)/2};
+ const up=ez(k/.28)-ez((k-.86)/.14);let s='';
+ if(ia.id==='koks'){const y=330-125*up,sn=E((k-.35)/.42),w=64*(1-sn);
+  s+=`<rect x="140" y="${f1(y-18)}" width="120" height="36" rx="4" fill="#3a3a3a" stroke="#121212" stroke-width="3.5"/><rect x="146" y="${f1(y-13)}" width="108" height="26" rx="2" fill="none" stroke="#8a8a8a" stroke-width="1.5"/>`;
+  if(w>1)s+=`<rect x="${f1(232-w)}" y="${f1(y-2.5)}" width="${f1(w)}" height="5" rx="2.5" fill="#fff" stroke="#121212" stroke-width="1"/>`;
+  s+=`<rect x="236" y="${f1(y-9)}" width="22" height="13" rx="2" fill="#fff" stroke="#121212" stroke-width="2"/><path d="M240,${f1(y-4)}h14" stroke="#121212" stroke-width="1"/>`;
+  s+=`<path d="M60,330L132,${f1(y+10)}" class="lo" stroke-width="36"/><path d="M60,330L132,${f1(y+10)}" class="li" stroke="${skin}" stroke-width="30"/><circle cx="134" cy="${f1(y+6)}" r="21" fill="${skin}" stroke="#121212" stroke-width="3.6"/>`;
+  if(sn>0&&sn<1)for(let i=0;i<5;i++)s+=`<circle cx="${f1(232-w+Math.random()*10)}" cy="${f1(y-6-Math.random()*26*sn)}" r="1.6" fill="#fff" stroke="#121212" stroke-width=".7"/>`}
+ if(ia.id==='roids'){const tg=[306,208],st=[150,330],ap=ez(k/.36),pl2=E((k-.4)/.38),out=E((k-.86)/.14),tx=st[0]+(tg[0]-st[0])*ap-out*40,ty=st[1]+(tg[1]-st[1])*ap+out*60;
+  s+=`<g transform="translate(${f1(tx)},${f1(ty)}) rotate(-12) scale(1.35)"><path d="M-14,0H0" stroke="#121212" stroke-width="2"/><rect x="-64" y="-7" width="50" height="14" rx="2" fill="#fff" stroke="#121212" stroke-width="3"/><rect x="${f1(-60+38*pl2)}" y="-4" width="${f1(42-38*pl2)}" height="8" fill="#9a9a9a"/><path d="M-60,-7v14" stroke="#121212" stroke-width="2.5"/><path d="M${f1(-64+38*pl2)},0H${f1(-86+38*pl2)}M${f1(-86+38*pl2)},-8v16" stroke="#121212" stroke-width="3.2"/><path d="M-50,-7v4M-40,-7v4M-30,-7v4" stroke="#121212" stroke-width="1"/>
+<circle cx="-66" cy="12" r="18" fill="${skin}" stroke="#121212" stroke-width="3.4"/></g>`;
+  if(k>.4&&k<.5)s+=`<text x="${tg[0]}" y="${tg[1]-24}" class="fxt" font-size="20">PIKS!</text>`}
+ if(ia.id==='kaffee'||ia.id==='pruno'){const y=330-120*up,tl=E((k-.32)/.4)-E((k-.8)/.12);
+  const cup=ia.id==='kaffee'?`<rect x="-24" y="-30" width="48" height="56" rx="6" fill="#fff" stroke="#121212" stroke-width="3.5"/><path d="M24,-16q16,0 16,14t-16,14" fill="none" stroke="#121212" stroke-width="3.5"/><path d="M-22,-18h44" stroke="#121212" stroke-width="1.5"/><text y="8" text-anchor="middle" class="sym" font-size="11" fill="#121212">KNAST</text>`
+   :`<path d="M-20,30V-14Q-20,-22 -8,-26V-40H8V-26Q20,-22 20,-14V30Z" fill="#fff" stroke="#121212" stroke-width="3.5"/><rect x="-16" y="-6" width="32" height="20" fill="none" stroke="#121212" stroke-width="1.6"/><text y="9" text-anchor="middle" class="sym" font-size="11" fill="#121212">XXX</text><path d="M-18,20h36" stroke="#9a9a9a" stroke-width="10" opacity=".5"/>`;
+  s+=`<g transform="translate(200,${f1(y)}) rotate(${f1(-32*tl)})">${cup}</g>`;
+  if(ia.id==='kaffee')for(let i=0;i<3;i++)s+=`<path d="M${188+i*12},${f1(y-40)}q-6,-8 0,-16t0,-16" fill="none" stroke="#121212" stroke-width="1.6" opacity="${f1(1-tl)}"/>`;
+  s+=`<path d="M60,330L170,${f1(y+8)}" class="lo" stroke-width="36"/><path d="M60,330L170,${f1(y+8)}" class="li" stroke="${skin}" stroke-width="30"/><circle cx="172" cy="${f1(y+6)}" r="21" fill="${skin}" stroke="#121212" stroke-width="3.6"/>`}
+ if(k>ia.at-.12&&k<ia.at+.05&&!ia.said){ia.said=true;fx(200,ia.id==='roids'?160:110,IT(ia.id).word,20)}
+ return s;
+}
+
 /* ================= Ego-Kampf ================= */
 const COST={jab:1,hook:2,kick:2.5,weap:3.5};
 const BOOM=['KLATSCH!','BAM!','WUMMS!','ZACK!','PATSCH!','KRACH!'];
@@ -839,7 +896,7 @@ async function intro(){
 function fpLoop(now){if(!fp||mode!=='fp')return;const dt=Math.min(.05,(now-fp.last)/1000);fp.last=now;fp.time+=dt;if(!fp.res)step(dt);dirty=true;requestAnimationFrame(fpLoop)}
 function step(dt){
  const{me,en,pl}=fp;
- me.p=Math.min(me.pmax,me.p+me.reg*dt*(pl.block?.5:1));
+ boostStep(dt);
  if(fp.pvp){const b=Math.floor(fp.time*2.6);if(b!==fp.sb){fp.sb=b;const s=rnd(fp.specs);s.p=(s.p[7]<60?F.fstand:F.fwin).slice()}
   if(me.bleed>0){me.bleed-=dt;me.bt+=dt;if(me.bt>=1){me.bt-=1;me.hp-=3;fx(200,170,'−3 Blut',16);pvSend(['h']);if(me.hp<=0){pvSend(['k']);endPvp(false,'')}}}
   if(Date.now()-fp.pv.lastSeen>6000)pvpScan();return}
@@ -897,7 +954,7 @@ async function animAttack(m){
 function dmgEn(d,label,boom){const{en}=fp,x=sx(en.fig.x+en.fig.ox);en.hp-=d;fx(x,64,(label?label+' ':'')+'−'+d,label&&label!=='Blut'?23:18);if(boom){fx(x+(Math.random()*40-20),118,rnd(BOOM),20,true);shake()}}
 function hitEn(m){
  const{me,en}=fp;if(fp.res)return;
- const base=m==='jab'?me.dmg*.55:m==='hook'?me.dmg*1.05:m==='kick'?me.kick:me.dmg*1.5;
+ const base=(m==='jab'?me.dmg*.55:m==='hook'?me.dmg*1.05:m==='kick'?me.kick:me.dmg*1.5)*dmgMul();
  if(en.st==='block'){dmgEn(Math.max(1,R(base*.2)),'GEBLOCKT',false);return}
  if(en.st!=='open'&&en.st!=='strike'&&Math.random()<en.dodge/100){fx(sx(en.fig.x),70,'DANEBEN',18);tw(en.fig,{ox:(en.fig.ox||0)+(Math.random()<.5?-34:34)},120);return}
  const mult=en.st==='open'?1.6:en.st==='tele'?1.25:1,crit=Math.random()<me.crit/100+(en.st==='open'?.2:0);
@@ -939,11 +996,13 @@ function fpOver(){
 }
 function armSVG(base,fi,tatOn){
  const a=fp.arm,f=[fi.x+a.ox,fi.y+a.oy],b=[base[0]+a.ox,base[1]+a.oy],rot=ang(b,f),lk=S.look,skin=SK[lk.skin],sl=SLEEVE[lk.top],tp=TOPPAINT[lk.top]||skin;
- const line=(p,q,c)=>`<path d="M${pt(p)}L${pt(q)}" class="li" stroke="${c}" stroke-width="30"/>`;
- let s=`<path d="M${pt(b)}L${pt(f)}" class="lo" stroke-width="36"/>`;
+ const line=(p,q,c)=>`<path d="M${pt(p)}L${pt(q)}" class="li" stroke="${c}" stroke-width="${bon('roid')?37:30}"/>`;
+ const pump=bon('roid')?7:0;
+ let s=`<path d="M${pt(b)}L${pt(f)}" class="lo" stroke-width="${36+pump}"/>`;
  if(sl==='long')s+=line(b,f,tp);else{s+=line(b,f,skin);if(sl==='short')s+=line(b,mid(b,f,.32),tp)+`<path d="M${pt(mid(b,f,.32))}l0,0" class="lo" stroke-width="1"/>`}
  const tA=k=>{const t=S.tat.find(x=>x.at===k);return t&&!covered(lk,k)?t.id:''};
  if(tatOn){const up=tA('oberarm');if(up){const m=mid(b,f,.22);s+=symAt(up,m[0],m[1],rot,1.4)}const lo=tA('unterarm');if(lo){const m=mid(b,f,.62);s+=symAt(lo,m[0],m[1],rot,1.3)}}
+ if(bon('roid')&&sl!=='long'){const m1=mid(b,f,.4),m2=mid(b,f,.75);s+=`<path d="M${pt(m1)}q6,8 0,16t2,14M${pt(m2)}q-6,6 0,12" transform="translate(-8,-6)" fill="none" stroke="#121212" stroke-width="1.6"/>`}
  const k=fi.r/22;s+=`<circle cx="${f1(f[0])}" cy="${f1(f[1])}" r="${f1(fi.r)}" fill="${skin}" stroke="#121212" stroke-width="3.6"/><path d="M${f1(f[0]-11*k)},${f1(f[1]-7*k)}q${f1(3.5*k)},${f1(-5*k)} ${f1(7*k)},0M${f1(f[0]-3.5*k)},${f1(f[1]-10*k)}q${f1(3.5*k)},${f1(-5*k)} ${f1(7*k)},0M${f1(f[0]+4*k)},${f1(f[1]-7*k)}q${f1(3.5*k)},${f1(-5*k)} ${f1(7*k)},0" class="ln" stroke-width="2.2"/>`;
  if(tatOn){const fs=tA('faust');if(fs)s+=symAt(fs,f[0],f[1]+4*k,0,.85*k)}
  return s;
@@ -956,11 +1015,11 @@ function armsSVG(){
  const me=fp.me;if(me.w){const R2=[a.R.x+a.ox,a.R.y+a.oy],L2=[a.L.x+a.ox,a.L.y+a.oy],k=a.R.r/22;
   if(me.w.id==='tray')s+=`<path d="M${f1(L2[0]-30)},${f1(L2[1]-24)}h56v44h-56z" fill="#fff" stroke="#121212" stroke-width="4"/>`;
   else s+=weapSVG(me.w.id,[R2[0]+30,R2[1]+40],R2,L2,2.2*k)}
- return s;
+ return s+itemAnimSVG();
 }
 function fpHud(){
  const{me,en}=fp;
- return`<text x="12" y="17" class="hn">${esc(me.n)} · ${Math.max(0,R(me.hp))}</text>${barSVG(12,23,160,12,me.hp/me.max,false)}${barSVG(12,39,110,7,me.p/me.pmax,false)}<text x="128" y="46" class="hn" style="font-size:10px">Puste</text>
+ return`<text x="12" y="17" class="hn">${esc(me.n)} · ${Math.max(0,R(me.hp))}</text>${barSVG(12,23,160,12,me.hp/me.max,false)}${barSVG(12,39,110,7,me.p/me.pmax,false)}<text x="128" y="46" class="hn" style="font-size:10px">Puste</text>${(()=>{const n=performance.now(),bf=fp.bf||{},L=[['inf','KOKS'],['crash','ABSTURZ'],['roid','ROIDS'],['coffee','KAFFEE'],['sway','BETRUNKEN']].filter(([k])=>n<(bf[k]||0)&&!(k==='crash'&&n<(bf.inf||0))).map(([k,t])=>t+' '+Math.ceil(((bf[k]||0)-n)/1000));return L.length?`<text x="12" y="62" class="hn" style="font-size:12px">${L.join(' · ')}</text>`:''})()}
 <text x="388" y="17" text-anchor="end" class="hn">${esc(en.n)} · ${Math.max(0,R(en.hp))}</text>${barSVG(228,23,160,12,en.hp/en.max,true)}`;
 }
 function pFP(){
@@ -969,6 +1028,7 @@ function pFP(){
  if(res)return`<div class="result wob"><h2>${res.win?'Gewonnen!':'K.O.'}</h2><p>${res.win?`${esc(o.n)} liegt im Staub.`:`${esc(o.n)} hat dich zerlegt.`}</p><p class="mk" style="font-size:20px">${res.win?`+${res.r} Respekt · +${res.k} Kippen`:`−${res.r} Respekt${res.k?` · −${res.k} Kippen`:''}`}</p><button class="ink" data-a="fpBack">Zurück</button></div>`;
  return`<div class="fpc"><button data-fp="dodge" data-v="-1">◀ Weg</button><button data-fp="block">Block<small style="font-family:'Patrick Hand';font-size:13px">halten</small></button><button data-fp="dodge" data-v="1">Weg ▶</button></div>
  <div class="fpc4"><button data-fp="jab">Jab<small>1 Puste</small></button><button data-fp="hook">Haken<small>2 Puste</small></button><button data-fp="kick">Tritt<small>2,5 Puste</small></button><button data-fp="weap" ${me.w?'':'disabled'}>${me.w?esc(me.w.n.split(/[- ]/)[0]):'Waffe'}<small>${me.w?'3,5 Puste':'keine'}</small></button></div>
+ ${ITEMS.some(i=>S.inv[i.id]>0)?`<div class="fpc4">${ITEMS.map((i,n)=>`<button data-fp="item" data-v="${i.id}" ${S.inv[i.id]>0?'':'disabled'}>${i.s}<small>×${S.inv[i.id]||0}</small></button>`).join('')}</div>`:'<p class="sm" style="margin:8px 0 0">Booster wie Kaffee, Koks oder Steroide gibt’s beim Schmuggler.</p>'}
  ${fp.pvp?`<p class="sm"><b>Live gegen ${esc(o.n)}.</b> Jab kommt von seiner linken Faust (rechts bei dir), Haken von der anderen Seite – Tritt und Waffe von vorn. Wer ausweicht, macht den Angreifer offen für Konter.</p>`:''}
  <p class="sm">Holt er <b>links</b> aus, weich nach <b>rechts</b> aus – und umgekehrt. Dann ist er offen für einen Konter. Bei <b>!!</b> ist die Seite egal, aber Blocken hilft kaum. Dein Ausweichen-Wert macht das Zeitfenster größer. Tastatur: A/D ausweichen, S halten = Block, J Jab, K Haken, L Tritt, I Waffe. <button data-a="giveup" style="min-height:34px;font-size:15px;padding:2px 10px;box-shadow:none">Aufgeben</button></p>`;
 }
@@ -994,23 +1054,24 @@ function pvpScan(){
 }
 function pvEvent(e){
  const[seq,t]=e,{en,pl}=fp;if(fp.res)return;
- if(t==='a'&&WU[e[2]])pvIncoming(seq,e[2]);
+ if(t==='a'&&WU[e[2]])pvIncoming(seq,e[2],Math.min(1.5,Math.max(1,+e[3]||1)));
+ else if(t==='i'&&IT(e[2])){fx(sx(en.fig.x+en.fig.ox),40,IT(e[2]).word,18);if(e[2]==='roids')fx(sx(en.fig.x),70,'nimmt Steroide!',15);if(e[2]==='koks')fx(sx(en.fig.x),70,'zieht was…',15)}
  else if(t==='r')pvResult(e[2],e[3],+e[4]||0,+e[5],e[6]);
  else if(t==='b'){en.blk=!!e[2];if(en.st==='idle')tween(en.fig,en.blk?F.fblock:F.fguard,100)}
  else if(t==='d'){const dir=e[2]===1?1:-1;tw(en.fig,{ox:-dir*44},110).then(()=>setTimeout(()=>fp&&tw(en.fig,{ox:0},160),220))}
  else if(t==='k')endPvp(true,'');
  else if(t==='x')endPvp(true,'hat aufgegeben');
 }
-function pvIncoming(aid,m){
+function pvIncoming(aid,m,mul){
  const{en}=fp,cur=fp,type=m==='jab'?'R':m==='hook'?'L':'H';en.type=type;en.st='tele';tween(en.fig,type==='H'?F.ftelH:type==='L'?F.ftelL:F.ftelR,140);
  setTimeout(()=>{
   if(fp!==cur||fp.res)return;en.st='strike';tween(en.fig,type==='H'?F.fpunH:type==='L'?F.fpunL:F.fpunR,90);tw(en.fig,{sc:1.6},90);
-  setTimeout(()=>{if(fp!==cur||fp.res)return;pvDefend(aid,m,type);setTimeout(()=>{if(fp!==cur||fp.res)return;en.st='idle';tween(en.fig,en.blk?F.fblock:F.fguard,180);tw(en.fig,{sc:1.35},180)},260)},90);
+  setTimeout(()=>{if(fp!==cur||fp.res)return;pvDefend(aid,m,type,mul);setTimeout(()=>{if(fp!==cur||fp.res)return;en.st='idle';tween(en.fig,en.blk?F.fblock:F.fguard,180);tw(en.fig,{sc:1.35},180)},260)},90);
  },Math.max(60,WU[m]*1000-90));
 }
-function pvDefend(aid,m,type){
+function pvDefend(aid,m,type,mul){
  const{me,en,pl,arm}=fp,now=performance.now();
- const base=m==='jab'?en.dmg*.55:m==='hook'?en.dmg*1.05:m==='kick'?en.kick:en.dmg*1.5;let d=base*(.85+Math.random()*.3),kind='hit',crit=0;
+ const base=(m==='jab'?en.dmg*.55:m==='hook'?en.dmg*1.05:m==='kick'?en.kick:en.dmg*1.5)*(mul||1);let d=base*(.85+Math.random()*.3),kind='hit',crit=0;
  if(pl.st==='dodge'&&now<pl.invUntil){const need=type==='L'?1:type==='R'?-1:0;if(!need||pl.ddir===need){fx(200,200,'AUSGEWICHEN!',18);pvSend(['r',aid,'dodge',0,me.hp,0]);return}if(Math.random()<me.dodge*.015){d*=.5;kind='graze'}}
  if(pl.block){d*=type==='H'?.6:.2;kind='block'}
  else{if(now<(pl.openUntil||0))d*=1.6;else if(WU[pl.st])d*=1.25;if(kind==='hit'&&Math.random()<en.crit/100){d*=1.7;crit=1}}
@@ -1030,7 +1091,7 @@ function pvResult(aid,kind,d,hp,crit){
 }
 function pvAct(m){
  const{pl,me}=fp,now=performance.now();if(pl.st!=='idle'||pl.block||now<(pl.stunUntil||0))return;if(m==='weap'&&!me.w)return;
- if(me.p<COST[m]){fx(200,212,'keine Puste',15);return}me.p-=COST[m];pl.st=m;const cur=fp,wu=WU[m]*1000,a=fp.arm;pvSend(['a',m]);
+ if(me.p<COST[m]){fx(200,212,'keine Puste',15);return}me.p-=COST[m];pl.st=m;const cur=fp,wu=WU[m]*1000,a=fp.arm;pvSend(['a',m,dmgMul()]);
  (async()=>{
   if(m==='jab'){await tw(a.L,{x:110,y:204,r:24},wu*.7);await tw(a.L,{x:194,y:124,r:13},wu*.3);await sleep(70);await tw(a.L,GUARD.L,150)}
   else if(m==='hook'){await tw(a.R,{x:342,y:176,r:22},wu*.7);await tw(a.R,{x:206,y:120,r:14},wu*.3);await sleep(70);await tw(a.R,GUARD.R,170)}
@@ -1215,6 +1276,7 @@ const ACT={
  equip(id){if(!S.weap.includes(id))return;S.eq=S.eq===id?'':id;save();idleScene();renderPanel()},
  tat:startTat,slot:chooseSlot,tatDone:endTat,
  tatCancel(){if(tat&&tat.step==='pick')endTat()},
+ buyI(id){const i=IT(id);if(!i||S.kip<i.p||(S.inv[id]||0)>=5)return;S.kip-=i.p;S.inv[id]=(S.inv[id]||0)+1;save();toast(i.n+' eingesteckt.');renderPanel()},
  buyG:buyGood,guardOff(){if(S.guard){S.guard.gone=true;note='Paul zuckt mit den Schultern und schlurft weiter.';save();idleScene();renderPanel()}},
  ward(){if(busy)return;ward=true;busy=true;note='';tabsRender();setScene('cell',[{p:F.fstand.slice(),x:200,y:214,dir:1,front:true,lk:myLook(),tt:S.tat.slice(),wp:S.eq}]);renderPanel();tw(cam,{x:200,y:146,s:1.6},450)},
  look(v){if(!ward)return;const[k,val]=String(v).split(':');S.look[k]=k==='skin'?+val:val;S.look=normLook(S.look);scene.figs[0].lk=myLook();dirty=true;save();renderPanel()},
@@ -1226,7 +1288,7 @@ const ACT={
  cancel(){if(myCh){myCh=null;setP({ch:null});renderPanel()}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f)f(b.dataset.v)});
-document.addEventListener('pointerdown',e=>{const m=e.target.closest('[data-mg]');if(m){e.preventDefault();mgDown(m.dataset.mg);return}const b=e.target.closest('[data-fp]');if(!b||b.disabled)return;e.preventDefault();const a=b.dataset.fp;if(a==='block')pBlock(true);else if(a==='dodge')pDodge(+b.dataset.v);else pAct(a)});
+document.addEventListener('pointerdown',e=>{const m=e.target.closest('[data-mg]');if(m){e.preventDefault();mgDown(m.dataset.mg);return}const b=e.target.closest('[data-fp]');if(!b||b.disabled)return;e.preventDefault();const a=b.dataset.fp;if(a==='item')return useItem(b.dataset.v);if(a==='block')pBlock(true);else if(a==='dodge')pDodge(+b.dataset.v);else pAct(a)});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{mgUp();if(fp&&fp.pl.block&&!fp.keyBlock)pBlock(false)});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-fp],[data-mg]'))e.preventDefault()});
 document.addEventListener('keydown',e=>{
@@ -1234,6 +1296,7 @@ document.addEventListener('keydown',e=>{
  if(!fp||fp.res||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();
  if(k==='a'||k==='arrowleft'){e.preventDefault();pDodge(-1)}else if(k==='d'||k==='arrowright'){e.preventDefault();pDodge(1)}
  else if((k==='s'||k==='arrowdown')&&!e.repeat){e.preventDefault();fp.keyBlock=true;pBlock(true)}
+ else if(k>='1'&&k<='4'){const it=ITEMS[+k-1];if(it)useItem(it.id)}
  else if(k==='j')pAct('jab');else if(k==='k')pAct('hook');else if(k==='l')pAct('kick');else if(k==='i')pAct('weap');
 });
 document.addEventListener('keyup',e=>{if(tr&&(e.code==='Space'||e.key==='Enter'))mgUp();const k=e.key.toLowerCase();if(fp&&(k==='s'||k==='arrowdown')){fp.keyBlock=false;pBlock(false)}});
