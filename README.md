@@ -16,9 +16,8 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 - **Tagesablauf:** Die Uhr läuft mit, jede Aktion kostet Zeit (Training 45 Min, Kampf 30 Min, Kippenpause 10 Min …). Essen gibt's um 07:00, 12:00 und 18:00, Nachtruhe ist ab 21:00, und um 23:00 geht das Licht aus. Schlafen geht nur nachts, also lohnt sich tagsüber die Kippenpause.
 - **Kantine:** nur zu den Essenszeiten offen. Essen fassen (+4 Energie), Brot einstecken, Obst klauen (mit Risiko).
 - **Knastwein:** 2 Obst + 1 Zucker + 1 Brot im Spülkasten vom Klo ansetzen, nach 2 Tagen 2× Knast-Schnaps abfüllen. Vorsicht vor Razzien. Zucker und Obst verkaufen auch Zellen-Kumpels, die nachmittags manchmal vorbeischauen.
-- **Werkbank:** Waffen aus Teilen selbst bauen, z. B. Shiv aus Zahnbürste, Rasierklinge und Klebeband. Teile gibt's beim Schmuggler, in der Kantine (Besteck klauen), als Beute nach Kämpfen, aus der Matratze (Bettfedern) und bei Nacht-Events.
 - **Handel:** Schmuggler, Zellen-Kumpels und Wärter Paul kaufen dir Sachen ab, Kumpels und Paul zahlen mehr für Knastwein. Selbst gebrauter Knastwein bringt Gewinn.
-- **Aufträge:** Kumpels, Paul und der Schmuggler geben dir Jobs: etwas besorgen, eine Waffe bauen oder jemanden im Hof verprügeln. Bis zu 3 gleichzeitig, mit Frist.
+- **Aufträge:** Kumpels, Paul und der Schmuggler geben dir Jobs: etwas besorgen (auch Waffen) oder jemanden im Hof verprügeln. Bis zu 3 gleichzeitig, mit Frist.
 - **Hof:** zehn Gegner, Boxkämpfe in Ego-Perspektive mit Jab, Haken, Tritt, Waffe, Block und Ausweichen nach Richtung.
 - **Schmuggler (Dusche):** selbstgebaute Waffen und Booster für den Kampf: Knast-Kaffee, Knast-Schnaps, Spice-Kippe, Koks und Steroide, jeweils mit eigener Animation in der Ego-Perspektive. Das Angebot wechselt täglich, und die starken Sachen sind selten.
 - **Tattoo (Zelle 7):** Nadel-Nina sticht neun Motive an neun Körperstellen, mit Zoom und Stech-Animation.
@@ -48,3 +47,9 @@ Auf GitHub Pages verbinden sich die Browser direkt miteinander, über [PeerJS](h
 
 - Außerhalb von Claude liegt der Spielstand nur im jeweiligen Browser (localStorage).
 - In der Claude-Version laufen Online-Modus und Speichern über Claude-Artifacts statt über PeerJS.
+
+## Branches
+
+- `main`: das Hauptspiel
+- `werkbank`: Variante mit Werkbank, also Waffen aus Teilen selbst bauen
+- `rundenkampf`: Variante, in der NPC-Kämpfe rundenbasiert laufen

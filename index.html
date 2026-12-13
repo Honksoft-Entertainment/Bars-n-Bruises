@@ -217,9 +217,9 @@ function normLook(l){l=l&&typeof l==='object'?l:{};const o={...DEF_LOOK,head:'',
 function covered(lk,slot){const t=TOPS.find(x=>x.k===(lk.top||'none'));if(t&&t.cv.includes(slot))return true;return slot==='bein'&&(lk.pants||'jog')!=='shorts'}
 function shade(c){if(c[0]!=='#')return c;const n=parseInt(c.slice(1),16);return'#'+[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*.82).toString(16).padStart(2,'0')).join('')}
 /* ================= Spielstand ================= */
-const fresh=()=>({name:'',day:1,en:16,resp:0,kip:10,st:Object.fromEntries(STATS.map(s=>[s.k,{lv:1,xp:0}])),weap:[],eq:'',tat:[],look:{...DEF_LOOK},acc:[],guard:null,buf:null,inv:{},parts:{},wi:{},quests:[],dOffer:null,featherDay:0,t:420,ing:{},brew:null,stock:null,meal:null,wins:0,loss:0,pvpW:0,pvpL:0,beat:{},savedAt:0});
+const fresh=()=>({name:'',day:1,en:16,resp:0,kip:10,st:Object.fromEntries(STATS.map(s=>[s.k,{lv:1,xp:0}])),weap:[],eq:'',tat:[],look:{...DEF_LOOK},acc:[],guard:null,buf:null,inv:{},wi:{},quests:[],dOffer:null,t:420,ing:{},brew:null,stock:null,meal:null,wins:0,loss:0,pvpW:0,pvpL:0,beat:{},savedAt:0});
 function normTat(arr){const out=[];for(const x of Array.isArray(arr)?arr:[]){const id=typeof x==='string'?x:x&&x.id;if(!T(id)||out.some(o=>o.id===id))continue;let at=typeof x==='object'&&x.at;if(!SLOTS.some(s=>s.k===at)||out.some(o=>o.at===at)){at=T(id).d;if(out.some(o=>o.at===at)){const fr=SLOTS.find(s=>!out.some(o=>o.at===s.k));if(!fr)continue;at=fr.k}}out.push({id,at})}return out}
-function norm(o){const s=Object.assign(fresh(),o||{});for(const x of STATS){const v=s.st[x.k];if(!v||typeof v.lv!=='number')s.st[x.k]={lv:1,xp:0}}if(!Array.isArray(s.weap))s.weap=[];s.tat=normTat(s.tat);s.look=normLook(s.look);if(!Array.isArray(s.acc))s.acc=[];if(!s.inv||typeof s.inv!=='object')s.inv={};if(typeof s.t!=='number')s.t=420;if(!s.ing||typeof s.ing!=='object')s.ing={};for(const k of['parts','wi'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!Array.isArray(s.quests))s.quests=[];s.acc=s.acc.filter(k=>ACC.some(a=>a.k===k));if(!s.beat||typeof s.beat!=='object')s.beat={};return s}
+function norm(o){const s=Object.assign(fresh(),o||{});for(const x of STATS){const v=s.st[x.k];if(!v||typeof v.lv!=='number')s.st[x.k]={lv:1,xp:0}}if(!Array.isArray(s.weap))s.weap=[];s.tat=normTat(s.tat);s.look=normLook(s.look);if(!Array.isArray(s.acc))s.acc=[];if(!s.inv||typeof s.inv!=='object')s.inv={};if(typeof s.t!=='number')s.t=420;if(!s.ing||typeof s.ing!=='object')s.ing={};if(!s.wi||typeof s.wi!=='object')s.wi={};if(!Array.isArray(s.quests))s.quests=[];s.acc=s.acc.filter(k=>ACC.some(a=>a.k===k));if(!s.beat||typeof s.beat!=='object')s.beat={};return s}
 let S=fresh();
 try{const j=JSON.parse(localStorage.getItem('knastkoenig1')||'null');if(j&&j.st)S=norm(j)}catch(e){}
 
@@ -579,7 +579,7 @@ function pZelle(){
  const d=D();
  return`${lightsOut()?'<div class="note wob"><span class="mk">Licht aus.</span> Der Wärter klopft an die Gitter. Jetzt nur noch schlafen.</div>':''}${note?`<div class="note wob">${note}</div>`:''}${bufChips()}${guardCard()}
  <h2>Training</h2><div class="grid">${EX.map(e=>`<button class="card wob" data-a="train" data-v="${e.id}" ${S.en<e.c?'disabled':''}><span class="mk">${e.n}</span><small>${gTxt(e.g)}</small><small>${ICON.bolt} ${e.c} · Spiel: ${e.mgn}</small></button>`).join('')}</div>
- ${questBox()}${workbench()}
+ ${questBox()}
  <h2>Dein Körper</h2>${STATS.map(s=>{const v=S.st[s.k];return`<div class="stat"><span>${s.n}</span><b class="mk">Lv ${v.lv}</b><span class="xp"><i style="width:${v.xp/need(v.lv)*100}%"></i></span><em>${s.d}</em></div>`}).join('')}
  <div class="chips" style="margin-top:10px"><span class="chip">Leben ${d.hp}</span><span class="chip">Schaden ${d.dmg}</span><span class="chip">Tritt ${d.kick}</span><span class="chip">Abwehr ${d.def} %</span><span class="chip">Ausweich-Fenster ${dodgeWin(d.dodge).toFixed(2).replace(".",",")} s</span><span class="chip">Krit ${d.crit} %</span><span class="chip">Puste ${d.sta*2}</span></div>
  <h2>Spind</h2><div class="row"><button data-a="ward">Aussehen & Klamotten</button><span class="sm">Hautton, Frisur, Bart, Oberteil, Hose</span></div>
@@ -612,7 +612,6 @@ function pDealer(){
   if(!S.dOffer||S.dOffer.d!==S.day)S.dOffer={d:S.day,q:Math.random()<.5?genQuest('dealer','Der Schmuggler'):null};
   return`${offerBox(S.dOffer.q,'dealer')}${sellRow('dealer')}<div class="note wob">Du hast ${ICON.cig} <b class="mk">${S.kip}</b> Kippen. Eine Waffe in der Hand zählt immer – auch im Ego-Kampf siehst du sie in deiner Faust. Tattoos gibt's nebenan bei Nadel-Nina.</div>
  <h2>Selbstgebaute Waffen</h2><div class="grid">${WEAP.map(wc).join('')}</div>
- <h2>Teile für die Werkbank</h2><div class="grid">${PARTS.filter(p=>p.p).map(p=>`<div class="card wob"><span class="mk">${p.n}</span><small>${ICON.cig} ${p.p} · du hast ${have(p.id)}</small><button data-a="buyP" data-v="${p.id}" ${S.kip<p.p?'disabled':''}>Kaufen</button></div>`).join('')}</div>
  <h2>Booster für den Kampf</h2><p class="sm" style="margin-top:-4px">Was er heute reingeschmuggelt kriegt, wechselt jeden Tag. Kaffee hat er fast immer, Koks und Steroide nur selten. Im Kampf mit den Buttons (oder Tasten 1–5) einsetzen; das dauert kurz, und so lange bist du verwundbar.</p><div class="grid">${(()=>{const q=ensureStock();return ITEMS.map(i=>`<div class="card wob"><span class="mk">${i.n}</span><small>${i.t}</small><small>${ICON.cig} ${i.p} · du hast ${S.inv[i.id]||0} · ${q[i.id]?'heute da: '+q[i.id]:'heute nicht reingekommen'}</small><button data-a="buyI" data-v="${i.id}" ${!q[i.id]||S.kip<i.p||(S.inv[i.id]||0)>=5?'disabled':''}>${q[i.id]?'Kaufen':'Ausverkauft'}</button></div>`).join('')})()}</div>`;
 }
 function pTattoo(){
@@ -742,7 +741,7 @@ const nextMeal=()=>MEALS.find(m=>m[0]>S.t);
 const canSleep=()=>S.t>=1260,lightsOut=()=>S.t>=1380;
 function phaseName(){const m=mealNow();if(m>=0)return MEALS[m][2];if(lightsOut())return'Licht aus';if(canSleep())return'Nachtruhe';return S.t<720?'Vormittag':S.t<1080?'Nachmittag':'Abend'}
 const MATES=['Dario','Kemal','Sergej','Lenny','Mo','Jupp','Tariq','Piet'];
-function mateGoods(){const g=['zucker','obst'];if(Math.random()<.35)g.push('klebeband');if(Math.random()<.5)g.push('kaffee');if(Math.random()<.3)g.push('spice');return g}
+function mateGoods(){const g=['zucker','obst'];if(Math.random()<.5)g.push('kaffee');if(Math.random()<.3)g.push('spice');return g}
 function advance(min){
  const t0=S.t;S.t=Math.min(1500,S.t+min);
  if(t0<840&&S.t>=840&&!guardHere()&&Math.random()<.45){const nm2=rnd(MATES);S.guard={d:S.day,who:'mate',name:nm2,lk:Math.floor(Math.random()*6),items:mateGoods(),gone:false,q:Math.random()<.55?genQuest('mate',nm2):null}}
@@ -761,7 +760,6 @@ function pKantine(){
  <div class="grid">
  <div class="card wob"><span class="mk">Essen fassen</span><small>+4 Energie · 20 Minuten</small><button data-a="eat" ${M.ate?'disabled':''}>${M.ate?'Satt':'Essen'}</button></div>
  <div class="card wob"><span class="mk">Brot einstecken</span><small>Für Knastwein. Fällt keinem auf.</small><button data-a="bread" ${M.bread?'disabled':''}>${M.bread?'Eingesteckt':'Einstecken'}</button></div>
- <div class="card wob"><span class="mk">Besteck mitgehen lassen</span><small>Löffel oder Tablett für die Werkbank · Risiko 25 %</small><button data-a="cutlery" ${M.cut?'disabled':''}>${M.cut?'Lieber nicht mehr':'Einstecken'}</button></div>
  <div class="card wob"><span class="mk">Obst klauen</span><small>Risiko ${risk} % · erwischt: −3 Respekt, −3 Kippen</small><button data-a="steal" ${M.st>=2?'disabled':''}>${M.st>=2?'Lieber nicht mehr':'Klauen'}</button></div>
  </div><p class="sm" style="margin-top:12px">${ingTxt()}</p>`;
 }
@@ -774,46 +772,29 @@ function brewBox(){
 const STOCK={kaffee:[.85,2,4],pruno:[.2,1,1],spice:[.45,1,2],koks:[.2,1,1],roids:[.15,1,1]};
 function ensureStock(){if(S.stock&&S.stock.d===S.day)return S.stock.q;const q={};for(const[k,[c,a,b]]of Object.entries(STOCK))q[k]=Math.random()<c?a+Math.floor(Math.random()*(b-a+1)):0;S.stock={d:S.day,q};return q}
 
-/* ================= Teile, Werkbank, Handel, Aufträge ================= */
-const PARTS=[{id:'buerste',n:'Zahnbürste',p:2},{id:'klinge',n:'Rasierklinge',p:5},{id:'klebeband',n:'Klebeband',p:3},{id:'seife',n:'Seife',p:2},{id:'socke',n:'Socke',p:2},{id:'loeffel',n:'Löffel'},{id:'tablett',n:'Tablett'},{id:'rohr',n:'Rohrstück'},{id:'feder',n:'Bettfeder'}];
-const PT=id=>PARTS.find(p=>p.id===id);
-const RECIPES={shiv:{buerste:1,klinge:1,klebeband:1},sock:{seife:1,socke:1},tray:{tablett:1,klebeband:1},spoon:{loeffel:2,klebeband:1},pipe:{rohr:1,klebeband:2},spring:{feder:2,klebeband:1,klinge:1}};
+/* ================= Handel und Aufträge ================= */
 const ING_N={obst:'Obst',zucker:'Zucker',brot:'Brot'};
-const SELL={pruno:8,kaffee:2,spice:6,koks:12,roids:16,obst:2,zucker:1,brot:1,buerste:1,klinge:2,klebeband:1,seife:1,socke:1,loeffel:2,tablett:3,rohr:6,feder:5};
-const BUYERS={dealer:{n:'Schmuggler',m:1},mate:{n:'Kumpel',m:1.25,ids:['pruno','kaffee','spice','obst','zucker','loeffel','klebeband','buerste']},paul:{n:'Paul',m:1.4,ids:['pruno','koks','roids','spice']}};
-const nameOf=id=>(IT(id)||PT(id)||W(id)||{}).n||ING_N[id]||id;
-function have(id,q){if(IT(id))return S.inv[id]||0;if(PT(id))return S.parts[id]||0;if(ING_N[id])return S.ing[id]||0;if(W(id))return(S.wi[id]||0)+(q&&S.weap.includes(id)?1:0);return 0}
-function take(id,n,q){for(let i=0;i<n;i++){if(IT(id))S.inv[id]--;else if(PT(id))S.parts[id]--;else if(ING_N[id])S.ing[id]--;else if(W(id)){if(S.wi[id]>0)S.wi[id]--;else if(q&&S.weap.includes(id)){S.weap=S.weap.filter(x=>x!==id);if(S.eq===id)S.eq=''}}}}
-function give(id,n){if(IT(id))S.inv[id]=(S.inv[id]||0)+n;else if(PT(id))S.parts[id]=(S.parts[id]||0)+n;else if(ING_N[id])S.ing[id]=(S.ing[id]||0)+n;else if(W(id))S.wi[id]=(S.wi[id]||0)+n}
+const SELL={pruno:8,kaffee:2,spice:6,koks:12,roids:16,obst:2,zucker:1,brot:1};
+const BUYERS={dealer:{n:'Schmuggler',m:1},mate:{n:'Kumpel',m:1.25,ids:['pruno','kaffee','spice','obst','zucker']},paul:{n:'Paul',m:1.4,ids:['pruno','koks','roids','spice']}};
+const nameOf=id=>(IT(id)||W(id)||{}).n||ING_N[id]||id;
+function have(id,q){if(IT(id))return S.inv[id]||0;if(ING_N[id])return S.ing[id]||0;if(W(id))return(S.wi[id]||0)+(q&&S.weap.includes(id)?1:0);return 0}
+function take(id,n,q){for(let i=0;i<n;i++){if(IT(id))S.inv[id]--;else if(ING_N[id])S.ing[id]--;else if(W(id)){if(S.wi[id]>0)S.wi[id]--;else if(q&&S.weap.includes(id)){S.weap=S.weap.filter(x=>x!==id);if(S.eq===id)S.eq=''}}}}
+function give(id,n){if(IT(id))S.inv[id]=(S.inv[id]||0)+n;else if(ING_N[id])S.ing[id]=(S.ing[id]||0)+n;else if(W(id))S.wi[id]=(S.wi[id]||0)+n}
 const sellPrice=(id,b)=>Math.max(1,R((SELL[id]!=null?SELL[id]:W(id)?W(id).p*.4:0)*BUYERS[b].m));
-function sellables(b){const B=BUYERS[b],all=[...ITEMS.map(i=>i.id),...Object.keys(ING_N),...PARTS.map(p=>p.id),...WEAP.map(w=>w.id)];return all.filter(id=>(!B.ids||B.ids.includes(id))&&have(id)>0)}
+function sellables(b){const B=BUYERS[b],all=[...ITEMS.map(i=>i.id),...Object.keys(ING_N),...WEAP.map(w=>w.id)];return all.filter(id=>(!B.ids||B.ids.includes(id))&&have(id)>0)}
 function sellRow(b){const L=sellables(b);if(!L.length)return'';return`<h2 style="font-size:20px">Verkaufen</h2><div class="row" style="margin-bottom:12px">${L.map(id=>`<button data-a="sell" data-v="${b}:${id}">${nameOf(id)} (${have(id)}) → ${sellPrice(id,b)}</button>`).join('')}</div>`}
 function sellTo(v){const[b,id]=String(v).split(':');if(!BUYERS[b]||have(id)<1)return;if(b!=='dealer'&&!(guardHere()&&(S.guard.who||'paul')===b))return;if(BUYERS[b].ids&&!BUYERS[b].ids.includes(id))return;const p=sellPrice(id,b);take(id,1);S.kip+=p;toast(`${nameOf(id)} verkauft: +${p} Kippen`);save();renderPanel()}
-/* Werkbank */
-function craftOk(id){const r=RECIPES[id];return Object.entries(r).every(([k,n])=>have(k)>=n)}
-function workbench(){
- const chips=PARTS.filter(p=>have(p.id)>0).map(p=>`${p.n} ${have(p.id)}`).join(' · ')||'noch nichts';
- const fd=S.featherDay||0,canF=S.day-fd>=2;
- return`<h2>Werkbank unter der Pritsche</h2><p class="sm" style="margin-top:-4px">Teile: ${chips}. Teile gibt’s beim Schmuggler, in der Kantine (Besteck), als Beute nach Kämpfen und von Aufträgen.</p>
- <div class="grid">${WEAP.map(w=>{const r=RECIPES[w.id],ok=craftOk(w.id),lock=S.resp<Math.floor(w.req/2);return`<div class="card wob"><span class="mk">${w.n}</span><small>${Object.entries(r).map(([k,n])=>`${have(k)>=n?'✓':'✗'} ${n}× ${nameOf(k)}`).join('<br>')}</small><small>${S.weap.includes(w.id)?'Hast du schon – wird Ersatz zum Verkaufen':'Wird deine Waffe'}${(S.wi[w.id]||0)?' · Ersatz: '+S.wi[w.id]:''}</small>${lock?`<small><b>ab ${Math.floor(w.req/2)} Respekt</b></small>`:`<button data-a="craft" data-v="${w.id}" ${ok?'':'disabled'}>Bauen (30 Min)</button>`}</div>`}).join('')}</div>
- <div class="row" style="margin-top:10px"><button data-a="feather" ${canF?'':'disabled'}>Matratze aufschlitzen</button><span class="sm">+1 Bettfeder${canF?'':' · wieder an Tag '+(fd+2)}</span></div>`;
-}
-function craft(id){
- if(busy||!awakeOk()||!craftOk(id)||S.resp<Math.floor(W(id).req/2))return;for(const[k,n]of Object.entries(RECIPES[id]))take(k,n);
- let msg;if(!S.weap.includes(id)){S.weap.push(id);if(!S.eq)S.eq=id;msg='Gehört jetzt dir.'}else{give(id,1);msg='Ersatz zum Verkaufen oder für einen Auftrag.'}
- advance(30);note=`<span class="mk">${W(id).n} gebaut.</span> ${msg}`;fx(200,70,'bastel… bastel…',18);save();refresh();
-}
 /* Aufträge */
 function genQuest(who,name){
  const r=Math.random(),open=NPC.filter(o=>S.resp>=o.req).length;let q;
- if(r<.42){const L=who==='paul'?[['pruno',2],['koks',1],['pruno',3]]:who==='dealer'?[['pruno',2],['klinge',2],['obst',3],['spice',1]]:[['pruno',2],['kaffee',2],['obst',3],['klebeband',2],['spice',1],['loeffel',2]];const[id,n]=rnd(L);q={kind:'item',id,n,rk:R((SELL[id]||2)*n*2.2+4),rr:2+Math.floor(Math.random()*3)}}
- else if(r<.72){const ws=['shiv','sock','spoon','tray',...(S.resp>=60?['pipe']:[])],id=rnd(ws);q={kind:'item',id,n:1,rk:R(W(id).p*.7+6),rr:5,loot:Math.random()<.5?rnd(['rohr','feder','klinge']):''}}
+ if(r<.42){const L=who==='paul'?[['pruno',2],['koks',1],['pruno',3]]:who==='dealer'?[['pruno',2],['obst',3],['spice',1],['kaffee',3]]:[['pruno',2],['kaffee',2],['obst',3],['zucker',2],['spice',1]];const[id,n]=rnd(L);q={kind:'item',id,n,rk:R((SELL[id]||2)*n*2.2+4),rr:2+Math.floor(Math.random()*3)}}
+ else if(r<.72){const ws=['shiv','sock','spoon','tray',...(S.resp>=60?['pipe']:[])],id=rnd(ws);q={kind:'item',id,n:1,rk:R(W(id).p*1.1+6),rr:5}}
  else{const o=NPC[Math.min(NPC.length-1,Math.max(0,open-1+(Math.random()<.3?1:0)))];q={kind:'fight',npc:o.id,rk:R(o.k*1.5+5),rr:R(o.r*.5)+2}}
  return Object.assign(q,{qid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),from:name,due:S.day+(q.kind==='fight'?1:2)});
 }
 function qText(q){
  if(q.kind==='fight'){const o=NPC.find(x=>x.id===q.npc);return`<b>${esc(q.from)}:</b> „${o.n} schuldet mir was. Hau ihn um.“`}
- if(W(q.id))return`<b>${esc(q.from)}:</b> „Bau mir ein(e) ${W(q.id).n}. Keine Fragen.“`;
+ if(W(q.id))return`<b>${esc(q.from)}:</b> „Besorg mir ein(e) ${W(q.id).n}. Keine Fragen.“`;
  return`<b>${esc(q.from)}:</b> „Besorg mir ${q.n}× ${nameOf(q.id)}.“`;
 }
 const qReward=q=>`${ICON.cig} ${q.rk} · +${q.rr} Respekt${q.loot?' · +1 '+nameOf(q.loot):''} · bis Tag ${q.due}`;
@@ -829,7 +810,6 @@ function questDone(qid){const q=S.quests.find(x=>x.qid===qid);if(!q||q.kind!=='i
 function questFight(qid){const q=S.quests.find(x=>x.qid===qid);if(!q||q.kind!=='fight')return;const o=NPC.find(x=>x.id===q.npc);startFP(o,{back:'zelle',quest:qid,why:'Auftrag',force:true})}
 function questDrop(qid){S.quests=S.quests.filter(x=>x.qid!==qid);S.resp=Math.max(0,S.resp-1);toast('Auftrag abgesagt. −1 Respekt.');save();renderPanel()}
 function expireQuests(){const old=S.quests.filter(q=>q.due<S.day);if(!old.length)return'';S.quests=S.quests.filter(q=>q.due>=S.day);S.resp=Math.max(0,S.resp-2*old.length);return` <br><span class="sm">${old.length} Auftrag/Aufträge verpennt: −${2*old.length} Respekt.</span>`}
-function lootDrop(){if(Math.random()>.4)return'';const id=rnd(['klinge','klebeband','klebeband','loeffel','socke','rohr','feder']);give(id,1);return id}
 
 /* ================= Korrupter Wärter ================= */
 const GOODS=[
@@ -838,7 +818,6 @@ const GOODS=[
  {id:'choc',n:'Tafel Schokolade',p:3,t:'+3 Energie sofort.'},
  {id:'pills',n:'Schmerztabletten',p:8,day:1,t:'Heute +20 Leben in jedem Kampf.'},
  {id:'mag',n:'Fitness-Heft',p:10,day:1,t:'Heute +50 % Trainings-XP.'},
- {id:'klebeband',n:'Klebeband',p:4,part:1,t:'Teil für die Werkbank.'},
  {id:'zucker',n:'Zucker',p:3,ing:1,t:'Für Knastwein. Aus der Küche abgezweigt.'},
  {id:'obst',n:'Obst',p:4,ing:1,t:'Für Knastwein. Leicht angegammelt – perfekt.'},
  {id:'kaffee',n:'Knast-Kaffee',p:6,boost:1,t:'Booster: 15 s schnellere Puste.'},
@@ -863,7 +842,6 @@ function buyGood(id){
  else if(id==='choc'){S.en+=3;msg='Lecker. +3 Energie.'}
  else if(id==='pills')msg='Heute tut nix weh. +20 Leben in Kämpfen.';
  else if(id==='mag')msg='Neue Übungstipps. Heute +50 % XP.';
- else if(g.part){give(id,1);msg='Für die Werkbank.'}
  else if(g.ing){S.ing[id]=(S.ing[id]||0)+1;msg='Für den Knastwein. '+ingTxt()+'.'}
  else if(g.boost){S.inv[id]=Math.min(9,(S.inv[id]||0)+1);msg='Für den nächsten Kampf eingesteckt.'}
  else if(g.acc){if(!S.acc.includes(id))S.acc.push(id);const a=ACC.find(x=>x.k===id);S.look[a.g]=id;msg=`${g.n} angezogen. Im Spind kannst du es ab- und anlegen.`}
@@ -873,7 +851,7 @@ function guardCard(){
  if(!guardHere())return'';
  const mate=S.guard.who==='mate';
  return`<div class="note wob">${mate?`<span class="mk">${esc(S.guard.name)} aus Zelle ${3+S.day%9} schaut rein:</span> „Brauchst du was für Knastwein? Oder was zum Wachwerden?“`:'<span class="mk">Wärter Paul lehnt an deiner Zellentür:</span> „Psst. Hab da was reingeschmuggelt. Kostet aber.“'}</div>
- <div class="grid" style="margin-bottom:12px">${S.guard.items.filter(G).map(id=>{const g=G(id);return`<div class="card wob"><span class="mk">${g.n}</span><small>${g.t}</small><small>${ICON.cig} ${g.p}${g.day?' · nur heute':g.acc?' · für immer':g.ing?' · Zutat':g.boost?' · Booster':g.part?' · Teil':''}</small><button data-a="buyG" data-v="${id}" ${S.kip<g.p?'disabled':''}>Kaufen</button></div>`}).join('')}</div>
+ <div class="grid" style="margin-bottom:12px">${S.guard.items.filter(G).map(id=>{const g=G(id);return`<div class="card wob"><span class="mk">${g.n}</span><small>${g.t}</small><small>${ICON.cig} ${g.p}${g.day?' · nur heute':g.acc?' · für immer':g.ing?' · Zutat':g.boost?' · Booster':''}</small><button data-a="buyG" data-v="${id}" ${S.kip<g.p?'disabled':''}>Kaufen</button></div>`}).join('')}</div>
  ${offerBox(S.guard.q,'vis')}${sellRow(mate?'mate':'paul')}
  <p style="margin:-4px 0 14px"><button data-a="guardOff" style="min-height:38px;box-shadow:none">${mate?'„Danke, später.“':'„Verpiss dich, Paul.“'}</button></p>`;
 }
@@ -898,8 +876,6 @@ const EVENTS=[
  {w:1.5,c:()=>S.resp>=4,m:()=>({t:'Jemand erzählt rum, du hättest beim Kartenspielen geweint. −4 Respekt.',a(){S.resp-=4}})},
  {w:2,c:()=>!!S.eq,m:()=>{const w=W(S.eq);return{t:`Razzia! Wärter Krause zieht dein(e) ${w.n} unter der Matratze hervor.`,ch:[{l:'8 Kippen zustecken',ok:S.kip>=8,f(){S.kip-=8;return'Krause steckt die Kippen ein und guckt weg.'}},{l:'Abgeben',ok:true,f(){S.weap=S.weap.filter(x=>x!==w.id);S.eq='';return`${w.n} ist weg. Mist.`}}]}}},
  {w:2.2,c:()=>!!S.brew,m:()=>({t:'Razzia! Krause schnüffelt am Klo: „Hier riecht’s nach Knastwein…“',ch:[{l:'6 Kippen zustecken',ok:S.kip>=6,f(){S.kip-=6;return'Er hält sich die Nase zu und geht weiter.'}},{l:'„Keine Ahnung, Chef.“',ok:true,f(){if(Math.random()<.5)return'Er findet nichts. Glück gehabt.';S.brew=null;return'Er fischt die Tüte aus dem Spülkasten. Alles weg.'}}]})},
- {w:1.2,m:()=>({t:'In der Dusche ist ein Rohr locker. Du drehst es ab und versteckst es. +1 Rohrstück.',a(){give('rohr',1)}})},
- {w:1.2,m:()=>({t:'Im Abfluss glitzert was: eine Rasierklinge. +1 Rasierklinge.',a(){give('klinge',1)}})},
  {w:1,m:()=>({t:'Du hast einen Wärter schief angeguckt. Einen Tag Einzelhaft. Im Block reden sie über dich. +3 Respekt.',a(){S.day++;S.resp+=3}})},
  {w:1.2,m:()=>({t:'Ein Wärter verkauft heimlich Proteinpulver. 10 Kippen?',ch:[{l:'Kaufen (10)',ok:S.kip>=10,f(){S.kip-=10;return'Schmeckt nach Kreide. Wirkt trotzdem.'+xpAdd('biz',22)+xpAdd('bru',22)}},{l:'Nee danke',ok:true,f(){return'Lieber nicht.'}}]})},
  {w:1,m:()=>({t:'Der Wärter will wissen, wer die Kippen schmuggelt. Fürs Petzen gibt’s 10 Kippen.',ch:[{l:'Petzen',ok:true,f(){S.kip+=10;S.resp=Math.max(0,S.resp-10);return'+10 Kippen. Aber im Hof redet keiner mehr mit dir. −10 Respekt.'}},{l:'Schweigen',ok:true,f(){S.resp+=4;return'Du hältst dicht. Das spricht sich rum. +4 Respekt.'}}]})},
@@ -1117,7 +1093,7 @@ async function endFP(win){
  if(fp.res)return;if(fp.pvp)return endPvp(win,'');const{o,opts,en,arm}=fp,m=opts.mult||1;fp.res={win};
  if(win){en.st='ko';en.fig.ko=true;tween(en.fig,F.fopen,200);tw(en.fig,{rot:-88,sc:1.2},520);tw(arm.L,{x:110,y:70,r:22},300);tw(arm.R,{x:290,y:70,r:22},300);
   setTimeout(()=>fx(200,110,'K.O.!',36,true),350);
-  const b=S.beat[o.id]||0,r=Math.max(1,R(o.r/(1+b*.5)*m*(buf('radio')?1.5:1)*(S.look.neck==='chain'?1.1:1))),k=R(o.k*m);S.beat[o.id]=b+1;S.resp+=r;S.kip+=k;S.wins++;fp.res={win,r,k,loot:lootDrop()};if(opts.quest){const q=S.quests.find(x=>x.qid===opts.quest);if(q){payQuest(q);fp.res.q=q}}}
+  const b=S.beat[o.id]||0,r=Math.max(1,R(o.r/(1+b*.5)*m*(buf('radio')?1.5:1)*(S.look.neck==='chain'?1.1:1))),k=R(o.k*m);S.beat[o.id]=b+1;S.resp+=r;S.kip+=k;S.wins++;fp.res={win,r,k};if(opts.quest){const q=S.quests.find(x=>x.qid===opts.quest);if(q){payQuest(q);fp.res.q=q}}}
  else{tween(en.fig,F.fwin,300);tw(arm.L,{x:80,y:330,r:22},400);tw(arm.R,{x:320,y:330,r:22},400);flash.c='#121212';tw(flash,{o:.7},500);
   const r=Math.min(S.resp,2),k=Math.min(S.kip,1+(opts.loseK||0));S.resp-=r;S.kip-=k;S.loss++;fp.res={win,r,k}}
  save();await sleep(700);renderPanel();
@@ -1160,7 +1136,7 @@ function fpHud(){
 function pFP(){
  const{me,res,o}=fp;
  if(res&&res.pvp)return`<div class="result wob"><h2>${res.win?'Gewonnen!':'K.O.'}</h2><p>Online-Duell gegen ${esc(o.n)}${res.why?' – er '+res.why:''}.</p><p class="mk" style="font-size:20px">${res.win?'+12 Respekt · +6 Kippen':'+2 Respekt fürs Antreten'}</p><button class="ink" data-a="fpBack">Zurück</button></div>`;
- if(res)return`<div class="result wob"><h2>${res.win?'Gewonnen!':'K.O.'}</h2><p>${res.win?`${esc(o.n)} liegt im Staub.`:`${esc(o.n)} hat dich zerlegt.`}</p><p class="mk" style="font-size:20px">${res.win?`+${res.r} Respekt · +${res.k} Kippen`:`−${res.r} Respekt${res.k?` · −${res.k} Kippen`:''}`}</p>${res.loot?`<p>Beute: 1× ${nameOf(res.loot)}</p>`:''}${res.q?`<p><b>Auftrag erledigt:</b> +${res.q.rk} Kippen, +${res.q.rr} Respekt</p>`:''}<button class="ink" data-a="fpBack">Zurück</button></div>`;
+ if(res)return`<div class="result wob"><h2>${res.win?'Gewonnen!':'K.O.'}</h2><p>${res.win?`${esc(o.n)} liegt im Staub.`:`${esc(o.n)} hat dich zerlegt.`}</p><p class="mk" style="font-size:20px">${res.win?`+${res.r} Respekt · +${res.k} Kippen`:`−${res.r} Respekt${res.k?` · −${res.k} Kippen`:''}`}</p>${res.q?`<p><b>Auftrag erledigt:</b> +${res.q.rk} Kippen, +${res.q.rr} Respekt</p>`:''}<button class="ink" data-a="fpBack">Zurück</button></div>`;
  return`<div class="fpc"><button data-fp="dodge" data-v="-1">◀ Weg</button><button data-fp="block">Block<small style="font-family:'Patrick Hand';font-size:13px">halten</small></button><button data-fp="dodge" data-v="1">Weg ▶</button></div>
  <div class="fpc4"><button data-fp="jab">Jab<small>1 Puste</small></button><button data-fp="hook">Haken<small>2 Puste</small></button><button data-fp="kick">Tritt<small>2,5 Puste</small></button><button data-fp="weap" ${me.w?'':'disabled'}>${me.w?esc(me.w.n.split(/[- ]/)[0]):'Waffe'}<small>${me.w?'3,5 Puste':'keine'}</small></button></div>
  ${ITEMS.some(i=>S.inv[i.id]>0)?`<div class="fpc4 fpc5">${ITEMS.map((i,n)=>`<button data-fp="item" data-v="${i.id}" ${S.inv[i.id]>0?'':'disabled'}>${i.s}<small>×${S.inv[i.id]||0}</small></button>`).join('')}</div>`:'<p class="sm" style="margin:8px 0 0">Booster wie Kaffee, Koks oder Steroide gibt’s beim Schmuggler.</p>'}
@@ -1419,10 +1395,7 @@ const ACT={
  steal(){const M=ensureMeal();if(!M||M.st>=2)return;const risk=.3+M.st*.25;M.st++;advance(10);if(Math.random()>risk){const n=1+(Math.random()<.3?1:0);S.ing.obst=(S.ing.obst||0)+n;toast(`Unauffällig eingesteckt: ${n} Obst.`)}else{S.resp=Math.max(0,S.resp-3);S.kip=Math.max(0,S.kip-3);shake();toast('Erwischt! Der Wärter zieht dich am Ohr raus: −3 Respekt, −3 Kippen.')}save();refresh()},
  brew(){if(!canBrew()||S.brew||!awakeOk())return;S.ing.obst-=2;S.ing.zucker-=1;S.ing.brot-=1;S.brew={ready:S.day+2};advance(15);note='<span class="mk">Knastwein angesetzt.</span> Die Tüte liegt im Spülkasten und gärt. In 2 Tagen fertig – wenn keine Razzia kommt.';save();refresh()},
  bottle(){if(!S.brew||S.day<S.brew.ready)return;S.brew=null;S.inv.pruno=Math.min(9,(S.inv.pruno||0)+2);note='<span class="mk">Abgefüllt!</span> 2× Knast-Schnaps für den nächsten Kampf.';save();refresh()},
- sell:sellTo,craft,qAcc:acceptQuest,qNo:declineQuest,qDone:questDone,qFight:questFight,qDrop:questDrop,
- feather(){if(busy||S.day-(S.featherDay||0)<2)return;S.featherDay=S.day;give('feder',1);toast('Ratsch. +1 Bettfeder. Schläft sich jetzt schlechter.');save();renderPanel()},
- buyP(id){const p=PT(id);if(!p||!p.p||S.kip<p.p)return;S.kip-=p.p;give(id,1);toast(p.n+' gekauft.');save();renderPanel()},
- cutlery(){const M=ensureMeal();if(!M||M.cut)return;M.cut=1;advance(5);if(Math.random()>.25){const id=Math.random()<.7?'loeffel':'tablett';give(id,1);toast(nameOf(id)+' unterm Pulli.')}else{S.resp=Math.max(0,S.resp-2);shake();toast('Olga sieht’s: Kelle auf den Kopf. −2 Respekt.')}save();refresh()},
+ sell:sellTo,qAcc:acceptQuest,qNo:declineQuest,qDone:questDone,qFight:questFight,qDrop:questDrop,
  buyG:buyGood,guardOff(){if(S.guard){S.guard.gone=true;note='Paul zuckt mit den Schultern und schlurft weiter.';save();idleScene();renderPanel()}},
  ward(){if(busy)return;ward=true;busy=true;note='';tabsRender();setScene('cell',[{p:F.fstand.slice(),x:200,y:214,dir:1,front:true,lk:myLook(),tt:S.tat.slice(),wp:S.eq}]);renderPanel();tw(cam,{x:200,y:146,s:1.6},450)},
  look(v){if(!ward)return;const[k,val]=String(v).split(':');S.look[k]=k==='skin'?+val:val;S.look=normLook(S.look);scene.figs[0].lk=myLook();dirty=true;save();renderPanel()},
