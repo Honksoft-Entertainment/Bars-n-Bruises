@@ -502,11 +502,15 @@ function overSVG(){
 }
 const toWorld=(f,x,y)=>[f.x+(f.ox||0)+f.dir*(f.sc||1)*(x-100),f.y+(f.oy||0)+(f.sc||1)*(y-180)];
 const sx=x=>(x-cam.x)*cam.s+200,sy=y=>(y-cam.y)*cam.s+120;
+const LOWFX=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HC2={};function setH(id,h){if(HC2[id]!==h){HC2[id]=h;document.getElementById(id).innerHTML=h}}
+let lastMode='';
 function draw(){
+ if(mode!==lastMode){lastMode=mode;const bg=$('#bg');if(mode==='side'&&!LOWFX)bg.setAttribute('filter','url(#boil)');else if(mode==='side'&&LOWFX){bg.setAttribute('filter','url(#boil)')}else bg.removeAttribute('filter')}
  const sw=mode==='fp'&&fp?(fp.sway||0):0,jt=mode==='fp'&&fp?(fp.jit||0):0;$('#cam').setAttribute('transform',`translate(${f1(200+jt)},120) rotate(${f1(cam.r+sw)}) scale(${f1(cam.s)}) translate(${f1(-cam.x+sw*3)},${f1(-cam.y)})`);
- if(mode==='smoke'&&smk){$('#figs').innerHTML='';$('#over').innerHTML='';$('#arms').innerHTML=smokeSVG();$('#hud').innerHTML=''}
- else if(mode==='fp'&&fp){if(fp.spK!==fp.sb+'/'+seed){fp.spK=fp.sb+'/'+seed;fp.spS=fp.specs.map(figSVG).join('')}$('#figs').innerHTML=fp.spS+figSVG(fp.en.fig);$('#over').innerHTML=fpOver();$('#arms').innerHTML=armsSVG();$('#hud').innerHTML=fpHud()}
- else{$('#figs').innerHTML=scene.figs.map(figSVG).join('');$('#over').innerHTML=overSVG();$('#arms').innerHTML='';$('#hud').innerHTML=hudSVG()}
+ if(mode==='smoke'&&smk){setH('figs','');setH('over','');setH('arms',smokeSVG());setH('hud','')}
+ else if(mode==='fp'&&fp){if(fp.spK!==fp.sb+'/'+seed){fp.spK=fp.sb+'/'+seed;fp.spS=fp.specs.map(figSVG).join('')}const f=fp.en.fig,ek=f.p.map(v=>v.toFixed(1)).join()+'|'+f1(f.ox||0)+'|'+f1(f.sc)+'|'+f1(f.rot||0)+'|'+seed+'|'+!!f.ko;if(fp.ek!==ek){fp.ek=ek;fp.es=figSVG(f)}setH('figs',fp.spS+fp.es);setH('over',fpOver());setH('arms',armsSVG());setH('hud',fpHud())}
+ else{setH('figs',scene.figs.map(figSVG).join(''));setH('over',overSVG());setH('arms','');setH('hud',hudSVG())}
  const fl=$('#flash');fl.setAttribute('opacity',f1(flash.o));fl.setAttribute('fill',flash.c);
 }
 function loop(){if(dirty){dirty=false;draw()}requestAnimationFrame(loop)}
@@ -524,7 +528,7 @@ function fx(x,y,txt,size,burst){
 function bigFist(){const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('transform','translate(200,120)');
  g.innerHTML='<g class="fistpop"><circle r="62" fill="#fff" stroke="#121212" stroke-width="6"/><path d="M-36,-26q12,-14 24,0M-12,-34q12,-14 24,0M12,-26q12,-14 24,0M-40,10q30,22 80,0" class="ln" stroke-width="5"/><path d="M-90,-70l30,30M95,-60l-32,26M-80,80l28,-30M90,76l-30,-28" class="ln" stroke-width="4"/></g>';$('#fx').appendChild(g);setTimeout(()=>g.remove(),400)}
 function shake(){const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
-let seed=1;setInterval(()=>{if(RM)return;seed=seed%4+1;$('#turb').setAttribute('seed',seed);dirty=true},150);
+let seed=1;setInterval(()=>{if(RM)return;seed=seed%4+1;if(!LOWFX&&mode==='side')$('#turb').setAttribute('seed',seed);dirty=true},LOWFX?260:150);
 
 /* ================= Speichern ================= */
 let dbDoc=null,cloudOK=false,saveT=null,saving=false,again=false;
@@ -936,7 +940,7 @@ function useItem(id){
  if(fp.pvp)pvSend(['i',id]);
  tw(arm.L,{x:70,y:330,r:22},180);
  setTimeout(()=>{if(fp!==cur||fp.res)return;applyItem(id)},it.dur*it.at);
- setTimeout(()=>{if(fp!==cur)return;fp.ia=null;if(!fp.res){tw(arm.L,GUARD.L,200);if(pl.st==='item')pl.st='idle';if(fp.tb){fp.phase='choose';fp.noHes=true;tbChoose('idle')}}},it.dur);
+ setTimeout(()=>{if(fp!==cur)return;fp.ia=null;if(!fp.res){tw(arm.L,GUARD.L,200);if(pl.st==='item')pl.st='idle';if(fp.tb){fp.phase='choose';fp.noHes=true;fp.noLabel=true;tbChoose('idle')}}},it.dur);
 }
 function applyItem(id){
  const{me,bf}=fp,now=performance.now();
@@ -987,7 +991,7 @@ function itemAnimSVG(){
 /* ================= Rundenkampf gegen NPCs ================= */
 const TELLS={L:'zieht die linke Schulter zurück…',R:'dreht den rechten Fuß ein…',H:'holt tief Luft und spannt alles an…',B:'zieht die Deckung hoch…',D:'tänzelt auf den Fußballen…'};
 const STYLE={brunner:{H:10},schlachter:{H:12},igor:{H:14},olga:{B:12},prof:{D:12},geist:{D:16},krause:{B:8,H:6},zar:{H:6,D:6}};
-const tbTime=()=>Math.max(1.5,3.4-fp.tier*.2);
+const tbTime=()=>Math.max(3.5,6.5-fp.tier*.3);
 function tbPick(){
  const T=fp.tier,o=fp.o,st=STYLE[o.id]||{},h=fp.hist||[],w={L:24,R:24,H:10+T*1.5+(st.H||0),B:14+(st.B||0),D:8+T*1.4+(st.D||0)};
  const blk=h.slice(-2).filter(x=>x==='block').length,atk=h.slice(-3).filter(x=>COST[x]).length,dg=h.slice(-2).filter(x=>x==='dl'||x==='dr').length;
@@ -1038,35 +1042,41 @@ function tbChoose(pa){
  me.p-=cost;if(pa==='block')me.p=Math.min(me.pmax,me.p+1);if(pa==='idle'&&!fp.noHes)fx(200,200,'zögert…',16);fp.noHes=false;
  fp.phase='anim';pl.st=pa;tbButtons();fp.hist=[...(fp.hist||[]).slice(-4),pa];tbResolve(pa);
 }
+const PN={jab:'Jab',hook:'Haken',kick:'Tritt',weap:'Waffe',block:'Block',dl:'Ausweichen links',dr:'Ausweichen rechts',idle:'Zögern'},EN2={L:'linker Haken',R:'rechter Haken',H:'schwerer Schlag',B:'Deckung',D:'Ausweichen',S:'taumelt'};
 async function tbResolve(pa){
- const cur=fp,{me,en}=fp,ea=fp.ea,atk=!!COST[pa],eAtk=ea==='L'||ea==='R'||ea==='H';
- const anim=Promise.all([tbPlayerAnim(pa),tbEnemyAnim(ea)]);
- await sleep(260);if(fp!==cur||fp.res)return;
- // Spieler trifft?
+ const cur=fp,{me,en,o}=fp,ea=fp.ea,atk=!!COST[pa],eAtk=ea==='L'||ea==='R'||ea==='H',log=[],nm3=esc(o.n);
+ const tl=$('#tell');if(tl)tl.innerHTML=`<b>Du:</b> ${fp.noLabel?'Booster':PN[pa]||pa} &nbsp;·&nbsp; <b>${nm3}:</b> ${EN2[ea]}`;fp.noLabel=false;
+ const rl=$('#rlog');if(rl)rl.textContent='';
+ const alive=()=>fp===cur&&!fp.res;
+ // 1) Dein Angriff (seine Deckung/Ausweichen läuft gleichzeitig)
  if(atk){
+  const pA=tbPlayerAnim(pa),eA=eAtk?null:tbEnemyAnim(ea);await sleep(250);if(!alive())return;
   const base=(pa==='jab'?me.dmg*.55:pa==='hook'?me.dmg*1.05:pa==='kick'?me.kick:me.dmg*1.5)*dmgMul();
-  if(ea==='B'){const heavy=pa==='kick'||pa==='weap';dmgEn(Math.max(1,R(base*(heavy?.6:.25)*(1-en.def/100))),heavy?'DURCHBROCHEN':'GEBLOCKT',heavy)}
-  else if(ea==='D'&&Math.random()<({jab:.3,hook:.7,kick:.6,weap:.6}[pa])){fx(sx(en.fig.x+en.fig.ox),70,'DANEBEN',19)}
-  else{const free=ea==='S',crit=Math.random()<me.crit/100+(free?.25:0),mult=free?1.6:1,d=Math.max(1,R(base*(.85+Math.random()*.3)*mult*(crit?1.8:1)*(1-en.def/100)));dmgEn(d,free?'KONTER':crit?'KRIT':'',true);
-   if(pa==='weap'&&me.w){if(me.w.fx==='bleed'){en.bleed=3;fx(sx(en.fig.x),40,'BLUTET',17)}if(me.w.fx==='stun'&&Math.random()<.4){fp.enOpen=true;fx(sx(en.fig.x),40,'BETÄUBT',18)}}
-   if(pa==='jab'&&ea==='H'&&Math.random()<.5){fp.cancel=true;fx(sx(en.fig.x),40,'UNTERBROCHEN',16)}}
-  if(en.hp<=0){await anim;return endFP(true)}
+  if(ea==='B'){const heavy=pa==='kick'||pa==='weap',d=Math.max(1,R(base*(heavy?.6:.25)*(1-en.def/100)));dmgEn(d,heavy?'DURCHBROCHEN':'GEBLOCKT',heavy);log.push(heavy?`Dein ${PN[pa]} bricht seine Deckung: −${d}`:`Dein ${PN[pa]} landet in seiner Deckung: −${d}`)}
+  else if(ea==='D'&&Math.random()<({jab:.3,hook:.7,kick:.6,weap:.6}[pa])){fx(sx(en.fig.x+en.fig.ox),70,'DANEBEN',19);log.push(`Er weicht deinem ${PN[pa]} aus.`)}
+  else{const free=ea==='S',crit=Math.random()<me.crit/100+(free?.25:0),d=Math.max(1,R(base*(.85+Math.random()*.3)*(free?1.6:1)*(crit?1.8:1)*(1-en.def/100)));dmgEn(d,free?'KONTER':crit?'KRIT':'',true);log.push(`${free?'Freier Konter! ':''}Dein ${PN[pa]} trifft${crit?' kritisch':''}: −${d}`);
+   if(pa==='weap'&&me.w){if(me.w.fx==='bleed'){en.bleed=3;log.push('Er blutet.')}if(me.w.fx==='stun'&&Math.random()<.4){fp.enOpen=true;log.push('Er ist betäubt.')}}
+   if(pa==='jab'&&ea==='H'&&Math.random()<.5){fp.cancel=true;fx(sx(en.fig.x),40,'UNTERBROCHEN',16);log.push('Dein Jab unterbricht seinen schweren Schlag!')}}
+  await pA;if(eA)await eA;if(!alive())return;if(en.hp<=0)return endFP(true);
+  if(rl)rl.textContent=log.join(' · ');if(eAtk)await sleep(420);
  }
- // Gegner trifft?
- if(eAtk&&!fp.cancel){
-  const base=ea==='H'?en.heavy:en.dmg;let d=base*(.85+Math.random()*.3),txt='',hit=true;
-  const need=ea==='L'?'dr':ea==='R'?'dl':'';
-  if(pa==='dl'||pa==='dr'){if(!need||pa===need){hit=false;fp.enOpen=true;fx(200,200,'AUSGEWICHEN!',19);setTimeout(()=>fx(sx(en.fig.x),40,'OFFEN!',22,true),200)}else if(Math.random()<me.dodge*.015){d*=.5;txt='STREIFT '}else txt='FALSCHE SEITE '}
+ // 2) Sein Angriff (deine Deckung/Ausweichen läuft gleichzeitig)
+ if(eAtk&&fp.cancel){fp.cancel=false;await tween(en.fig,F.fhit,120);await sleep(300);tween(en.fig,F.fguard,160)}
+ else if(eAtk){
+  const eA=tbEnemyAnim(ea),pA=atk?null:tbPlayerAnim(pa);await sleep(260);if(!alive())return;
+  const base=ea==='H'?en.heavy:en.dmg,need=ea==='L'?'dr':ea==='R'?'dl':'';let d=base*(.85+Math.random()*.3),txt='',hit=true;
+  if(pa==='dl'||pa==='dr'){if(!need||pa===need){hit=false;fp.enOpen=true;fx(200,200,'AUSGEWICHEN!',19);setTimeout(()=>fx(sx(en.fig.x),40,'OFFEN!',22,true),200);log.push(`Du weichst seinem ${EN2[ea]} aus – nächste Runde freier Konter!`)}else if(Math.random()<me.dodge*.015){d*=.5;txt='STREIFT '}else txt='FALSCHE SEITE '}
   if(hit){if(pa==='block'){d*=ea==='H'?.6:.2;txt='BLOCK '}else if(!txt&&Math.random()<en.crit/100){d*=1.6;txt='KRIT '}
    if(bon('spice'))d*=.55;d=Math.max(1,R(d*(1-me.def/100)));me.hp-=d;
    if(pa==='block')shake();else{bigFist();flash.c='#121212';flash.o=.45;tw(flash,{o:0},320);shake();tw(fp.arm,{oy:34},80).then(()=>tw(fp.arm,{oy:0},200))}
-   fx(200,150,txt+'−'+d,txt==='KRIT '?26:21)}
+   fx(200,150,txt+'−'+d,txt==='KRIT '?26:21);
+   log.push(pa==='block'?`Du blockst seinen ${EN2[ea]}: −${d}`:txt==='FALSCHE SEITE '?`Falsche Seite! Sein ${EN2[ea]} trifft: −${d}`:txt==='STREIFT '?`Sein ${EN2[ea]} streift dich: −${d}`:`Sein ${EN2[ea]} trifft dich${txt==='KRIT '?' kritisch':''}: −${d}`)}
+  await eA;if(pA)await pA;if(!alive())return;if(me.hp<=0)return endFP(false);
  }
- fp.cancel=false;fp.last2=ea;
- if(!atk&&!eAtk)fx(200,120,ea==='B'&&pa==='block'?'Beide in Deckung':'…',16);
- await anim;if(fp!==cur||fp.res)return;
- if(me.hp<=0)return endFP(false);
- await sleep(280);tbNext();
+ // 3) Keiner greift an
+ if(!atk&&!eAtk){await Promise.all([tbPlayerAnim(pa),tbEnemyAnim(ea)]);if(!alive())return;log.push(ea==='S'?'Er taumelt – und du lässt die Chance liegen.':pa==='block'&&ea==='B'?'Ihr belauert euch hinter der Deckung.':'Keiner wagt sich vor.')}
+ fp.cancel=false;fp.last2=ea;if(rl)rl.textContent=log.join(' · ');
+ await sleep(1000);if(alive())tbNext();
 }
 
 /* ================= Ego-Kampf ================= */
@@ -1229,7 +1239,7 @@ function pFP(){
  <div class="fpc4"><button data-fp="jab">Jab<small>1 Puste</small></button><button data-fp="hook">Haken<small>2 Puste</small></button><button data-fp="kick">Tritt<small>2,5 Puste</small></button><button data-fp="weap" ${me.w?'':'disabled'}>${me.w?esc(me.w.n.split(/[- ]/)[0]):'Waffe'}<small>${me.w?'3,5 Puste':'keine'}</small></button></div>
  ${ITEMS.some(i=>S.inv[i.id]>0)?`<div class="fpc4 fpc5">${ITEMS.map((i,n)=>`<button data-fp="item" data-v="${i.id}" ${S.inv[i.id]>0?'':'disabled'}>${i.s}<small>×${S.inv[i.id]||0}</small></button>`).join('')}</div>`:'<p class="sm" style="margin:8px 0 0">Booster wie Kaffee, Koks oder Steroide gibt’s beim Schmuggler.</p>'}
  ${fp.pvp?`<p class="sm"><b>Live gegen ${esc(o.n)}.</b> Jab kommt von seiner linken Faust (rechts bei dir), Haken von der anderen Seite – Tritt und Waffe von vorn. Wer ausweicht, macht den Angreifer offen für Konter.</p>`:''}
- ${fp.tb?`<div class="note wob" style="margin:10px 0 0" id="tell">Gleich geht’s los…</div><p class="sm"><b>Rundenkampf:</b> Jede Runde wählt ihr beide gleichzeitig. Lies seine Körpersprache und entscheide dich, bevor der Balken oben leer ist – sonst zögerst du. Die Körpersprache lügt bei starken Gegnern öfter. Holt er links aus, weich nach rechts aus, und umgekehrt. Weichst du richtig aus, hast du nächste Runde einen freien Konter. Tritt und Waffe brechen seine Deckung. Ein Jab kann seinen schweren Schlag unterbrechen.</p>`:''}
+ ${fp.tb?`<div class="note wob" style="margin:10px 0 0"><div id="tell">Gleich geht’s los…</div><div id="rlog" class="sm" style="margin-top:6px;min-height:1.3em"></div></div><p class="sm"><b>Rundenkampf:</b> Jede Runde wählt ihr beide geheim gleichzeitig – dann wird aufgedeckt: erst dein Angriff, dann seiner. Lies seine Körpersprache und entscheide dich, bevor der Balken oben leer ist, sonst zögerst du. Die Körpersprache lügt bei starken Gegnern öfter. Holt er links aus, weich nach rechts aus, und umgekehrt. Weichst du richtig aus, hast du nächste Runde einen freien Konter. Tritt und Waffe brechen seine Deckung. Ein Jab kann seinen schweren Schlag unterbrechen.</p>`:''}
  <p class="sm" ${fp.tb?'hidden':''}>Holt er <b>links</b> aus, weich nach <b>rechts</b> aus – und umgekehrt. Dann ist er offen für einen Konter. Bei <b>!!</b> ist die Seite egal, aber Blocken hilft kaum. Dein Ausweichen-Wert macht das Zeitfenster größer. Tastatur: A/D ausweichen, S halten = Block, J Jab, K Haken, L Tritt, I Waffe. <button data-a="giveup" style="min-height:34px;font-size:15px;padding:2px 10px;box-shadow:none">Aufgeben</button></p>`;
 }
 
