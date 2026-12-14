@@ -53,3 +53,5 @@ Auf GitHub Pages verbinden sich die Browser direkt miteinander, über [PeerJS](h
 - `main`: das Hauptspiel
 - `werkbank`: Variante mit Werkbank, also Waffen aus Teilen selbst bauen
 - `rundenkampf`: Variante, in der NPC-Kämpfe rundenbasiert laufen
+
+Die Rundenkampf-Variante lässt sich auch direkt testen: https://honksoft-entertainment.github.io/Bars-n-Bruises/rundenkampf/ (Ordner `rundenkampf/` in `main`). Sie nutzt denselben Spielstand wie das Hauptspiel.

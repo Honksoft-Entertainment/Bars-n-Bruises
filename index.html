@@ -502,11 +502,15 @@ function overSVG(){
 }
 const toWorld=(f,x,y)=>[f.x+(f.ox||0)+f.dir*(f.sc||1)*(x-100),f.y+(f.oy||0)+(f.sc||1)*(y-180)];
 const sx=x=>(x-cam.x)*cam.s+200,sy=y=>(y-cam.y)*cam.s+120;
+const LOWFX=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const HC2={};function setH(id,h){if(HC2[id]!==h){HC2[id]=h;document.getElementById(id).innerHTML=h}}
+let lastMode='';
 function draw(){
+ if(mode!==lastMode){lastMode=mode;const bg=$('#bg');if(mode==='side'&&!LOWFX)bg.setAttribute('filter','url(#boil)');else if(mode==='side'&&LOWFX){bg.setAttribute('filter','url(#boil)')}else bg.removeAttribute('filter')}
  const sw=mode==='fp'&&fp?(fp.sway||0):0,jt=mode==='fp'&&fp?(fp.jit||0):0;$('#cam').setAttribute('transform',`translate(${f1(200+jt)},120) rotate(${f1(cam.r+sw)}) scale(${f1(cam.s)}) translate(${f1(-cam.x+sw*3)},${f1(-cam.y)})`);
- if(mode==='smoke'&&smk){$('#figs').innerHTML='';$('#over').innerHTML='';$('#arms').innerHTML=smokeSVG();$('#hud').innerHTML=''}
- else if(mode==='fp'&&fp){if(fp.spK!==fp.sb+'/'+seed){fp.spK=fp.sb+'/'+seed;fp.spS=fp.specs.map(figSVG).join('')}$('#figs').innerHTML=fp.spS+figSVG(fp.en.fig);$('#over').innerHTML=fpOver();$('#arms').innerHTML=armsSVG();$('#hud').innerHTML=fpHud()}
- else{$('#figs').innerHTML=scene.figs.map(figSVG).join('');$('#over').innerHTML=overSVG();$('#arms').innerHTML='';$('#hud').innerHTML=hudSVG()}
+ if(mode==='smoke'&&smk){setH('figs','');setH('over','');setH('arms',smokeSVG());setH('hud','')}
+ else if(mode==='fp'&&fp){if(fp.spK!==fp.sb+'/'+seed){fp.spK=fp.sb+'/'+seed;fp.spS=fp.specs.map(figSVG).join('')}const f=fp.en.fig,ek=f.p.map(v=>v.toFixed(1)).join()+'|'+f1(f.ox||0)+'|'+f1(f.sc)+'|'+f1(f.rot||0)+'|'+seed+'|'+!!f.ko;if(fp.ek!==ek){fp.ek=ek;fp.es=figSVG(f)}setH('figs',fp.spS+fp.es);setH('over',fpOver());setH('arms',armsSVG());setH('hud',fpHud())}
+ else{setH('figs',scene.figs.map(figSVG).join(''));setH('over',overSVG());setH('arms','');setH('hud',hudSVG())}
  const fl=$('#flash');fl.setAttribute('opacity',f1(flash.o));fl.setAttribute('fill',flash.c);
 }
 function loop(){if(dirty){dirty=false;draw()}requestAnimationFrame(loop)}
@@ -524,7 +528,7 @@ function fx(x,y,txt,size,burst){
 function bigFist(){const NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g');g.setAttribute('transform','translate(200,120)');
  g.innerHTML='<g class="fistpop"><circle r="62" fill="#fff" stroke="#121212" stroke-width="6"/><path d="M-36,-26q12,-14 24,0M-12,-34q12,-14 24,0M12,-26q12,-14 24,0M-40,10q30,22 80,0" class="ln" stroke-width="5"/><path d="M-90,-70l30,30M95,-60l-32,26M-80,80l28,-30M90,76l-30,-28" class="ln" stroke-width="4"/></g>';$('#fx').appendChild(g);setTimeout(()=>g.remove(),400)}
 function shake(){const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
-let seed=1;setInterval(()=>{if(RM)return;seed=seed%4+1;$('#turb').setAttribute('seed',seed);dirty=true},150);
+let seed=1;setInterval(()=>{if(RM)return;seed=seed%4+1;if(!LOWFX&&mode==='side')$('#turb').setAttribute('seed',seed);dirty=true},LOWFX?260:150);
 
 /* ================= Speichern ================= */
 let dbDoc=null,cloudOK=false,saveT=null,saving=false,again=false;
