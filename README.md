@@ -18,7 +18,7 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 - **Knastwein:** 2 Obst + 1 Zucker + 1 Brot im Spülkasten vom Klo ansetzen, nach 2 Tagen 2× Knast-Schnaps abfüllen. Vorsicht vor Razzien. Zucker und Obst verkaufen auch Zellen-Kumpels, die nachmittags manchmal vorbeischauen.
 - **Handel:** Schmuggler, Zellen-Kumpels und Wärter Paul kaufen dir Sachen ab, Kumpels und Paul zahlen mehr für Knastwein. Selbst gebrauter Knastwein bringt Gewinn.
 - **Aufträge:** Kumpels, Paul und der Schmuggler geben dir Jobs: etwas besorgen (auch Waffen) oder jemanden im Hof verprügeln. Bis zu 3 gleichzeitig, mit Frist.
-- **Hof:** zehn Gegner, Boxkämpfe in Ego-Perspektive mit Jab, Haken, Tritt, Waffe, Block und Ausweichen nach Richtung.
+- **Hof:** zehn Gegner, rundenbasierte Boxkämpfe in Ego-Perspektive. Jede Runde wählt ihr beide geheim (Jab, Haken, Tritt, Waffe, Block, Ausweichen links oder rechts, Booster), dann wird aufgedeckt und nacheinander aufgelöst. Die Körpersprache des Gegners verrät, was er vorhat, bei starken Gegnern aber nicht zuverlässig. Richtig ausweichen gibt einen freien Konter, Tritt und Waffe brechen die Deckung, ein Jab kann schwere Schläge unterbrechen. Jeder Gegner hat seinen eigenen Stil. Online-Duelle laufen weiter live.
 - **Schmuggler (Dusche):** selbstgebaute Waffen und Booster für den Kampf: Knast-Kaffee, Knast-Schnaps, Spice-Kippe, Koks und Steroide, jeweils mit eigener Animation in der Ego-Perspektive. Das Angebot wechselt täglich, und die starken Sachen sind selten.
 - **Tattoo (Zelle 7):** Nadel-Nina sticht neun Motive an neun Körperstellen, mit Zoom und Stech-Animation.
 - **Wärter Paul:** kommt manchmal morgens vorbei und verkauft Schmuggelware für einen Tag (Radio, Energydrink …) oder Klamotten für immer (Goldkette, Sonnenbrille …).
@@ -27,7 +27,7 @@ Du sitzt im Knast, trainierst in deiner Zelle, prügelst dich im Innenhof um Res
 ## Steuerung
 
 - **Training:** Leertaste oder die Pfeiltasten ← →.
-- **Kampf:** A/D zum Ausweichen, S gedrückt halten zum Blocken, J Jab, K Haken, L Tritt, I Waffe, 1–5 Booster. Auf dem Handy gibt es Buttons.
+- **Kampf:** A/D zum Ausweichen, S zum Blocken (online gedrückt halten), J Jab, K Haken, L Tritt, I Waffe, 1–5 Booster. Auf dem Handy gibt es Buttons.
 
 ## Online mit Freunden
 
@@ -50,8 +50,7 @@ Auf GitHub Pages verbinden sich die Browser direkt miteinander, über [PeerJS](h
 
 ## Branches
 
-- `main`: das Hauptspiel
+- `main`: das Hauptspiel, mit Rundenkampf gegen NPCs
+- `echtzeit`: Stand vor dem Rundenkampf, mit Echtzeit-Kämpfen gegen NPCs
 - `werkbank`: Variante mit Werkbank, also Waffen aus Teilen selbst bauen
-- `rundenkampf`: Variante, in der NPC-Kämpfe rundenbasiert laufen
-
-Die Rundenkampf-Variante lässt sich auch direkt testen: https://honksoft-entertainment.github.io/Bars-n-Bruises/rundenkampf/ (Ordner `rundenkampf/` in `main`). Sie nutzt denselben Spielstand wie das Hauptspiel.
+- `rundenkampf`: Entwicklungs-Branch des Rundenkampfs (jetzt in `main`)
