@@ -166,7 +166,7 @@ const NPC=[
  {id:'olga',n:'Küchen-Olga',q:'Wer meckert, kriegt Suppe ins Gesicht.',hp:85,dmg:9,kick:9,def:8,dodge:2,crit:6,sta:5,req:30,r:14,k:9,lk:{skin:1,hair:'zopf',top:'tank',pants:'jog',band:1,b:1.3},w:'tray',tt:[{id:'heart',at:'oberarm'},{id:'anchor',at:'unterarm'}]},
  {id:'buchhalter',n:'Der Buchhalter',q:'Drei Millionen hinterzogen. Dich zieh ich auch noch ab.',hp:95,dmg:10,kick:10,def:7,dodge:12,crit:12,sta:6,req:45,r:17,k:11,lk:{skin:2,hair:'lang',glasses:1,top:'stripes',pants:'stripes'},tt:[]},
  {id:'brunner',n:'Bulle Brunner',q:'Ich hab hier 15 Jahre. Du hast 15 Sekunden.',hp:120,dmg:13,kick:12,def:10,dodge:4,crit:6,sta:6,req:60,r:20,k:12,lk:{skin:3,hair:'glatze',beard:'voll',top:'none',pants:'dark',b:1.4},tt:[{id:'skull',at:'brust'},{id:'hate',at:'faust'},{id:'wire',at:'oberarm'}]},
- {id:'kaya',n:'Kickbox-Kaya',q:'Mein Fuß, dein Gesicht. Noch Fragen?',hp:112,dmg:12,kick:19,def:9,dodge:18,crit:10,sta:7,req:80,r:23,k:14,lk:{skin:3,hair:'zopf',band:1,top:'tank',pants:'jog'},tt:[{id:'web',at:'oberarm'},{id:'stars',at:'hals'}]},
+ {id:'kaya',n:'Kickbox-Konni',q:'Mein Fuß, dein Gesicht. Noch Fragen?',hp:112,dmg:12,kick:19,def:9,dodge:18,crit:10,sta:7,req:80,r:23,k:14,lk:{skin:3,hair:'buzz',beard:'schnauzer',band:1,top:'tank',pants:'jog',b:1.1},tt:[{id:'web',at:'oberarm'},{id:'stars',at:'hals'}]},
  {id:'prof',n:'Der Professor',q:'Statistisch gesehen verlierst du.',hp:115,dmg:14,kick:15,def:12,dodge:22,crit:15,sta:7,req:100,r:26,k:16,lk:{skin:1,hair:'lang',top:'tank',pants:'stripes',glasses:1},tt:[{id:'clock',at:'hals'},{id:'web',at:'oberarm'}]},
  {id:'prediger',n:'Der Prediger',q:'Ich vergebe dir. Gleich nach der Schlägerei.',hp:150,dmg:16,kick:15,def:16,dodge:8,crit:8,sta:7,req:130,r:30,k:19,lk:{skin:1,hair:'glatze',beard:'voll',top:'tank',pants:'dark',b:1.2},tt:[{id:'anchor',at:'stirn'},{id:'tear',at:'gesicht'},{id:'heart',at:'oberarm'}]},
  {id:'schlachter',n:'Der Schlachter',q:'…',hp:180,dmg:19,kick:18,def:18,dodge:6,crit:10,sta:7,req:160,r:34,k:22,lk:{skin:0,hair:'glatze',scar:1,top:'none',pants:'shorts',b:1.45},w:'pipe',tt:[{id:'skull',at:'stirn'},{id:'wire',at:'unterarm'},{id:'stars',at:'bein'}]},
@@ -562,7 +562,7 @@ function tabsRender(){const L=[['zelle','Zelle'],['hof','Hof'],['kantine','Kanti
 const drawLook=(L,mood)=>({...L,mood,cap:L.head==='cap',band:L.head==='band',beanie:L.head==='beanie',phones:L.head==='phones',shades:L.glasses==='shades',chain:L.neck==='chain',gtooth:L.tooth==='gtooth',wshoes:L.shoes==='wshoes'});
 const myLook=()=>drawLook(S.look,'calm');
 function meFig(){return{p:P.stand.slice(),x:200,y:214,dir:1,ox:0,lk:myLook(),tt:S.tat.slice(),wp:S.eq}}
-const NINA={skin:2,hair:'locken',top:'tank',pants:'dark',glasses:1,mood:'calm'},NINA_T=[{id:'tear',at:'gesicht'},{id:'web',at:'oberarm'},{id:'skull',at:'unterarm'},{id:'hate',at:'faust'},{id:'stars',at:'hals'},{id:'anchor',at:'stirn'}];
+const NINA={skin:2,hair:'glatze',beard:'voll',top:'tank',pants:'dark',glasses:1,mood:'calm',b:1.15},NINA_T=[{id:'tear',at:'gesicht'},{id:'web',at:'oberarm'},{id:'skull',at:'unterarm'},{id:'hate',at:'faust'},{id:'stars',at:'hals'},{id:'anchor',at:'stirn'}];
 const PAUL={skin:1,hair:'buzz',beard:'stoppel',cap:1,top:'guard',pants:'dark',b:1.3,mood:'calm'};
 const CROWD=[{skin:2,hair:'locken',top:'stripes',pants:'stripes'},{skin:0,hair:'buzz',top:'tank',pants:'dark',cap:1},{skin:3,hair:'afro',top:'none',pants:'jog'},{skin:1,hair:'zopf',top:'hoodie',pants:'jog'},{skin:2,hair:'glatze',beard:'voll',top:'none',pants:'stripes',b:1.3},{skin:0,hair:'iro',top:'stripes',pants:'shorts'}];
 function specs(){return[{p:P.win.slice(),x:150,y:182,dir:1,sc:.4,op:.6,lk:CROWD[0]},{p:P.stand.slice(),x:246,y:182,dir:-1,sc:.4,op:.6,lk:CROWD[3]},{p:P.lean.slice(),x:300,y:182,dir:-1,sc:.4,op:.6,lk:CROWD[4]}]}
@@ -622,7 +622,7 @@ function pHof(){
 function pDealer(){
  const wc=w=>{const own=S.weap.includes(w.id),lock=S.resp<w.req;return`<div class="card wob"><span class="mk">${w.n}</span><small>+${w.d} Schaden · ${w.t}</small><small>${ICON.cig} ${w.p}${w.req?` · ab ${w.req} Respekt`:''}</small>${own?`<button data-a="equip" data-v="${w.id}" class="${S.eq===w.id?'ink':''}">${S.eq===w.id?'In der Hand':'Nehmen'}</button>`:`<button data-a="buyW" data-v="${w.id}" ${lock||S.kip<w.p?'disabled':''}>Kaufen</button>`}</div>`};
   if(!S.dOffer||S.dOffer.d!==S.day)S.dOffer={d:S.day,q:Math.random()<.5?genQuest('dealer','Der Schmuggler'):null};
-  return`${offerBox(S.dOffer.q,'dealer')}${sellRow('dealer')}<div class="note wob">Du hast ${ICON.cig} <b class="mk">${S.kip}</b> Kippen. Eine Waffe in der Hand zählt immer – auch im Ego-Kampf siehst du sie in deiner Faust. Tattoos gibt's nebenan bei Nadel-Nina.</div>
+  return`${offerBox(S.dOffer.q,'dealer')}${sellRow('dealer')}<div class="note wob">Du hast ${ICON.cig} <b class="mk">${S.kip}</b> Kippen. Eine Waffe in der Hand zählt immer – auch im Ego-Kampf siehst du sie in deiner Faust. Tattoos gibt's nebenan bei Nadel-Niko.</div>
  <h2>Selbstgebaute Waffen</h2><div class="grid">${WEAP.map(wc).join('')}</div>
  <h2>Booster für den Kampf</h2><p class="sm" style="margin-top:-4px">Was er heute reingeschmuggelt kriegt, wechselt jeden Tag. Kaffee hat er fast immer, Koks und Steroide nur selten. Im Kampf mit den Buttons (oder Tasten 1–5) einsetzen; das dauert kurz, und so lange bist du verwundbar.</p><div class="grid">${(()=>{const q=ensureStock();return ITEMS.map(i=>`<div class="card wob"><span class="mk">${i.n}</span><small>${i.t}</small><small>${ICON.cig} ${i.p} · du hast ${S.inv[i.id]||0} · ${q[i.id]?'heute da: '+q[i.id]:'heute nicht reingekommen'}</small><button data-a="buyI" data-v="${i.id}" ${!q[i.id]||S.kip<i.p||(S.inv[i.id]||0)>=5?'disabled':''}>${q[i.id]?'Kaufen':'Ausverkauft'}</button></div>`).join('')})()}</div>`;
 }
@@ -630,13 +630,13 @@ function pTattoo(){
  if(tat)return pTat();
  const free=SLOTS.filter(s=>!S.tat.some(x=>x.at===s.k)).length;
  const tc=t=>{const own=S.tat.find(x=>x.id===t.id),lock=S.resp<t.req;return`<div class="card wob"><svg viewBox="-13 -13 26 26" width="40" height="40" aria-hidden="true">${SYM[t.id]}</svg><span class="mk">${t.n}</span><small>${t.t}, für immer</small><small>${ICON.cig} ${t.p}${t.req?` · ab ${t.req} Respekt`:''}</small>${own?`<small><b>Gestochen ✓ ${SLN(own.at)}${covered(S.look,own.at)?' (verdeckt)':''}</b></small>`:`<button data-a="tat" data-v="${t.id}" ${lock||S.kip<t.p||!free?'disabled':''}>Stechen lassen</button>`}</div>`};
- return`<div class="note wob"><span class="mk">Zelle 7, Nadel-Nina.</span> Gitarrensaite, Kugelschreiber-Tinte, ruhige Hand. Du hast ${ICON.cig} <b class="mk">${S.kip}</b> Kippen. Tattoos wirken passiv und bleiben für immer. Noch ${free} freie Stellen auf deinem Körper.</div>
+ return`<div class="note wob"><span class="mk">Zelle 7, Nadel-Niko.</span> Gitarrensaite, Kugelschreiber-Tinte, ruhige Hand. Du hast ${ICON.cig} <b class="mk">${S.kip}</b> Kippen. Tattoos wirken passiv und bleiben für immer. Noch ${free} freie Stellen auf deinem Körper.</div>
  <h2>Motive</h2><div class="grid">${TAT.map(tc).join('')}</div>`;
 }
 function pTat(){const t=T(tat.id);
  if(tat.step==='pick')return`<div class="note wob"><span class="mk">${t.n}</span> · ${t.t} · ${ICON.cig} ${t.p}<br>Wohin damit? Tipp auf eine Stelle am Körper oder hier:</div><div class="grid slots">${SLOTS.map(s=>{const u=S.tat.find(x=>x.at===s.k);return`<button data-a="slot" data-v="${s.k}" ${u?'disabled':''}>${s.n}</button>`}).join('')}</div><p><button data-a="tatCancel">Doch nicht</button></p>`;
  if(tat.step==='ink')return`<div class="note wob"><span class="mk">Bzzzzz…</span> Stillhalten. ${t.n} kommt auf ${SLN(tat.slot)}.</div>`;
- return`<div class="result wob"><h2>Sitzt!</h2><p>${t.n} auf ${SLN(tat.slot)}. ${t.t}.</p><button class="ink" data-a="tatDone">Zurück zu Nina</button></div>`;
+ return`<div class="result wob"><h2>Sitzt!</h2><p>${t.n} auf ${SLN(tat.slot)}. ${t.t}.</p><button class="ink" data-a="tatDone">Zurück zu Niko</button></div>`;
 }
 
 /* ================= Training ================= */
