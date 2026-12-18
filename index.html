@@ -160,15 +160,23 @@ const SLOTS=[{k:'gesicht',n:'Gesicht'},{k:'stirn',n:'Stirn'},{k:'hals',n:'Hals'}
 const SLN=k=>(SLOTS.find(s=>s.k===k)||{n:k}).n;
 const NPC=[
  {id:'kalle',n:'Zahnstocher-Kalle',q:'Ey. Gib mal Kippe.',hp:38,dmg:5,kick:6,def:0,dodge:3,crit:3,sta:4,req:0,r:6,k:4,lk:{skin:0,hair:'buzz',top:'tank',pants:'stripes',b:.9,pick:1},tt:[{id:'tear',at:'gesicht'}]},
+ {id:'tino',n:'Rotznase Tino',q:'Mein großer Bruder sitzt auch hier. Pass bloß auf!',hp:46,dmg:6,kick:7,def:1,dodge:6,crit:4,sta:4,req:4,r:7,k:5,lk:{skin:1,hair:'iro',top:'stripes',pants:'shorts',b:.85},tt:[{id:'stars',at:'hals'}]},
  {id:'benny',n:'Nervöser Benny',q:'Ich bin eigentlich unschuldig!',hp:55,dmg:7,kick:8,def:3,dodge:9,crit:5,sta:5,req:10,r:9,k:6,lk:{skin:3,hair:'locken',top:'stripes',pants:'stripes'},tt:[{id:'heart',at:'unterarm'}]},
+ {id:'fabi',n:'Fitness-Fabi',q:'Bro, hast du heute schon Beine gemacht?',hp:72,dmg:8,kick:10,def:5,dodge:8,crit:5,sta:5,req:20,r:11,k:7,lk:{skin:0,hair:'buzz',top:'tank',pants:'jog',b:1.15},tt:[{id:'anchor',at:'oberarm'}]},
  {id:'olga',n:'Küchen-Olga',q:'Wer meckert, kriegt Suppe ins Gesicht.',hp:85,dmg:9,kick:9,def:8,dodge:2,crit:6,sta:5,req:30,r:14,k:9,lk:{skin:1,hair:'zopf',top:'tank',pants:'jog',band:1,b:1.3},w:'tray',tt:[{id:'heart',at:'oberarm'},{id:'anchor',at:'unterarm'}]},
+ {id:'buchhalter',n:'Der Buchhalter',q:'Drei Millionen hinterzogen. Dich zieh ich auch noch ab.',hp:95,dmg:10,kick:10,def:7,dodge:12,crit:12,sta:6,req:45,r:17,k:11,lk:{skin:2,hair:'lang',glasses:1,top:'stripes',pants:'stripes'},tt:[]},
  {id:'brunner',n:'Bulle Brunner',q:'Ich hab hier 15 Jahre. Du hast 15 Sekunden.',hp:120,dmg:13,kick:12,def:10,dodge:4,crit:6,sta:6,req:60,r:20,k:12,lk:{skin:3,hair:'glatze',beard:'voll',top:'none',pants:'dark',b:1.4},tt:[{id:'skull',at:'brust'},{id:'hate',at:'faust'},{id:'wire',at:'oberarm'}]},
+ {id:'kaya',n:'Kickbox-Kaya',q:'Mein Fuß, dein Gesicht. Noch Fragen?',hp:112,dmg:12,kick:19,def:9,dodge:18,crit:10,sta:7,req:80,r:23,k:14,lk:{skin:3,hair:'zopf',band:1,top:'tank',pants:'jog'},tt:[{id:'web',at:'oberarm'},{id:'stars',at:'hals'}]},
  {id:'prof',n:'Der Professor',q:'Statistisch gesehen verlierst du.',hp:115,dmg:14,kick:15,def:12,dodge:22,crit:15,sta:7,req:100,r:26,k:16,lk:{skin:1,hair:'lang',top:'tank',pants:'stripes',glasses:1},tt:[{id:'clock',at:'hals'},{id:'web',at:'oberarm'}]},
+ {id:'prediger',n:'Der Prediger',q:'Ich vergebe dir. Gleich nach der Schlägerei.',hp:150,dmg:16,kick:15,def:16,dodge:8,crit:8,sta:7,req:130,r:30,k:19,lk:{skin:1,hair:'glatze',beard:'voll',top:'tank',pants:'dark',b:1.2},tt:[{id:'anchor',at:'stirn'},{id:'tear',at:'gesicht'},{id:'heart',at:'oberarm'}]},
  {id:'schlachter',n:'Der Schlachter',q:'…',hp:180,dmg:19,kick:18,def:18,dodge:6,crit:10,sta:7,req:160,r:34,k:22,lk:{skin:0,hair:'glatze',scar:1,top:'none',pants:'shorts',b:1.45},w:'pipe',tt:[{id:'skull',at:'stirn'},{id:'wire',at:'unterarm'},{id:'stars',at:'bein'}]},
  {id:'zar',n:'Zar von Block C',q:'Dieser Hof gehört mir. Du gehörst mir.',hp:260,dmg:26,kick:24,def:25,dodge:15,crit:15,sta:9,req:260,r:60,k:40,lk:{skin:2,hair:'buzz',beard:'voll',crown:1,top:'none',pants:'stripes',b:1.2},w:'spring',tt:[{id:'stars',at:'brust'},{id:'tear',at:'gesicht'},{id:'hate',at:'faust'},{id:'anchor',at:'oberarm'}]},
+ {id:'marek',n:'Muskel-Marek',q:'Ich drück 200 auf der Bank. Dich drück ich einfach weg.',hp:300,dmg:28,kick:27,def:28,dodge:6,crit:10,sta:9,req:310,r:68,k:45,lk:{skin:0,hair:'buzz',top:'none',pants:'shorts',b:1.55},tt:[{id:'skull',at:'brust'},{id:'wire',at:'oberarm'},{id:'hate',at:'faust'}]},
  {id:'igor',n:'Eiserner Igor',q:'Igor nicht reden. Igor hauen.',hp:330,dmg:30,kick:30,def:30,dodge:8,crit:12,sta:9,req:360,r:75,k:50,lk:{skin:1,hair:'iro',scar:1,top:'none',pants:'dark',b:1.6},tt:[{id:'skull',at:'bauch'},{id:'wire',at:'hals'},{id:'web',at:'oberarm'}]},
  {id:'krause',n:'Wärter Krause',q:'Hier drin bin ich das Gesetz.',hp:380,dmg:34,kick:36,def:32,dodge:18,crit:15,sta:10,req:460,r:95,k:65,lk:{skin:2,hair:'buzz',beard:'schnauzer',cap:1,shades:1,top:'guard',pants:'dark',b:1.25},w:'pipe',tt:[]},
- {id:'geist',n:'Der Geist von Zelle 13',q:'Niemand hat mich je kommen sehen.',hp:420,dmg:38,kick:40,def:28,dodge:35,crit:25,sta:10,req:600,r:130,k:90,lk:{skin:3,hair:'afro',band:1,top:'hoodie',pants:'shorts'},w:'shiv',tt:[{id:'tear',at:'gesicht'},{id:'web',at:'stirn'},{id:'stars',at:'bein'},{id:'clock',at:'faust'}]}];
+ {id:'ratte',n:'Die Ratte',q:'Ich hab jeden hier verpfiffen. Und ich lebe noch. Rate mal, warum.',hp:360,dmg:36,kick:34,def:26,dodge:30,crit:28,sta:10,req:530,r:110,k:78,lk:{skin:0,hair:'locken',cap:1,shades:1,top:'stripes',pants:'dark',b:.95},w:'spoon',tt:[{id:'web',at:'unterarm'},{id:'tear',at:'gesicht'}]},
+ {id:'geist',n:'Der Geist von Zelle 13',q:'Niemand hat mich je kommen sehen.',hp:420,dmg:38,kick:40,def:28,dodge:35,crit:25,sta:10,req:600,r:130,k:90,lk:{skin:3,hair:'afro',band:1,top:'hoodie',pants:'shorts'},w:'shiv',tt:[{id:'tear',at:'gesicht'},{id:'web',at:'stirn'},{id:'stars',at:'bein'},{id:'clock',at:'faust'}]},
+ {id:'haller',n:'Direktorin Haller',q:'Willkommen in meinem Knast. Raus kommst du auf einer Trage.',hp:520,dmg:44,kick:46,def:34,dodge:22,crit:22,sta:11,req:800,r:180,k:130,lk:{skin:1,hair:'zopf',glasses:1,top:'guard',pants:'dark',b:1.2},w:'pipe',tt:[]}];
 const WEAP=[
  {id:'shiv',n:'Zahnbürsten-Shiv',d:3,fx:'bleed',p:12,req:0,t:'Spezial: Blutung'},
  {id:'sock',n:'Seife in der Socke',d:5,fx:'stun',p:30,req:15,t:'Spezial: kann betäuben'},
@@ -993,7 +1001,7 @@ function itemAnimSVG(){
 
 /* ================= Rundenkampf gegen NPCs ================= */
 const TELLS={L:'zieht die linke Schulter zurück…',R:'dreht den rechten Fuß ein…',H:'holt tief Luft und spannt alles an…',B:'zieht die Deckung hoch…',D:'tänzelt auf den Fußballen…'};
-const STYLE={brunner:{H:10},schlachter:{H:12},igor:{H:14},olga:{B:12},prof:{D:12},geist:{D:16},krause:{B:8,H:6},zar:{H:6,D:6}};
+const STYLE={brunner:{H:10},schlachter:{H:12},igor:{H:14},olga:{B:12},prof:{D:12},geist:{D:16},krause:{B:8,H:6},zar:{H:6,D:6},tino:{D:4},fabi:{H:4},buchhalter:{D:8,B:4},kaya:{H:14,D:6},prediger:{B:12},marek:{H:16},ratte:{D:14,B:4},haller:{B:8,H:8,D:6}};
 const tbTime=()=>Math.max(3.5,6.5-fp.tier*.3);
 function tbPick(){
  const T=fp.tier,o=fp.o,st=STYLE[o.id]||{},h=fp.hist||[],w={L:24,R:24,H:10+T*1.5+(st.H||0),B:14+(st.B||0),D:8+T*1.4+(st.D||0)};
@@ -1089,7 +1097,7 @@ const GUARD={L:{x:128,y:186,r:22},R:{x:272,y:186,r:22}};
 function startFP(o,opts={}){
  if(busy&&!opts.force)return;if(myCh)return toast('Du wartest auf ein Duell.');
  if(!opts.free){if((S.resp<o.req&&!opts.quest)||!awakeOk())return;if(S.en<3)return toast('Zu müde zum Kämpfen.');S.en-=3;advance(30)}
- busy=true;save();const d=D(),tier=NPC.indexOf(o);
+ busy=true;save();const d=D(),tier=Math.round(NPC.indexOf(o)*90/(NPC.length-1))/10;
  const ph=d.hp+(buf('pills')?20:0),me={n:S.name||'Du',hp:ph,max:ph,p:d.sta*2,pmax:d.sta*2,reg:1.5+(S.st.aus.lv-1)*.12,dmg:d.dmg,kick:d.kick,def:d.def,dodge:d.dodge,crit:d.crit,w:W(S.eq)};
  const en={n:o.n,hp:o.hp,max:o.hp,dmg:o.dmg,heavy:R(o.kick*1.4),def:o.def,dodge:o.dodge,crit:o.crit,w:W(o.w),st:'idle',t:1.6,type:'',feint:false,bleed:0,bt:0,fig:{p:F.fguard.slice(),x:200,y:236,dir:1,sc:1.35,front:true,ox:0,lk:o.lk,tt:o.tt||[],wp:o.w||''}};
  const sp=[70,118,165,235,282,330].map((x,i)=>({p:(i%2?F.fwin:F.fstand).slice(),x,y:96,dir:1,sc:.28,front:true,op:.65,lk:CROWD[i]}));
@@ -1232,7 +1240,7 @@ function armsSVG(){
 function fpHud(){
  const{me,en}=fp;
  return`<text x="12" y="17" class="hn">${esc(me.n)} · ${Math.max(0,R(me.hp))}</text>${barSVG(12,23,160,12,me.hp/me.max,false)}${barSVG(12,39,110,7,me.p/me.pmax,false)}<text x="128" y="46" class="hn" style="font-size:10px">Puste</text>${(()=>{const n=performance.now(),bf=fp.bf||{},L=[['inf','KOKS'],['spice','SPICE'],['crash','ABSTURZ'],['roid','ROIDS'],['coffee','KAFFEE'],['sway','BETRUNKEN']].filter(([k])=>n<(bf[k]||0)&&!(k==='crash'&&n<(bf.inf||0))).map(([k,t])=>t+' '+Math.ceil(((bf[k]||0)-n)/1000));return L.length?`<text x="12" y="62" class="hn" style="font-size:12px">${L.join(' · ')}</text>`:''})()}
-<text x="388" y="17" text-anchor="end" class="hn">${esc(en.n)} · ${Math.max(0,R(en.hp))}</text>${barSVG(228,23,160,12,en.hp/en.max,true)}${fp.tb&&fp.round?`<text x="200" y="17" text-anchor="middle" class="hn">Runde ${fp.round}</text>${fp.phase==='choose'?barSVG(150,48,100,8,fp.tleft/fp.tmax,false)+'<text x="200" y="68" text-anchor="middle" class="hn" style="font-size:11px">Zeit</text>':''}`:''}`;
+<text x="388" y="17" text-anchor="end" class="hn">${esc(en.n)} · ${Math.max(0,R(en.hp))}</text>${barSVG(228,23,160,12,en.hp/en.max,true)}${fp.tb&&fp.round?`<text x="200" y="17" text-anchor="middle" class="hn">Runde ${fp.round}</text>${fp.phase==='choose'?barSVG(278,39,110,7,fp.tleft/fp.tmax,true)+'<text x="272" y="46" text-anchor="end" class="hn" style="font-size:10px">Zeit</text>':''}`:''}`;
 }
 function pFP(){
  const{me,res,o}=fp;
@@ -1242,7 +1250,7 @@ function pFP(){
  <div class="fpc4"><button data-fp="jab">Jab<small>1 Puste</small></button><button data-fp="hook">Haken<small>2 Puste</small></button><button data-fp="kick">Tritt<small>2,5 Puste</small></button><button data-fp="weap" ${me.w?'':'disabled'}>${me.w?esc(me.w.n.split(/[- ]/)[0]):'Waffe'}<small>${me.w?'3,5 Puste':'keine'}</small></button></div>
  ${ITEMS.some(i=>S.inv[i.id]>0)?`<div class="fpc4 fpc5">${ITEMS.map((i,n)=>`<button data-fp="item" data-v="${i.id}" ${S.inv[i.id]>0?'':'disabled'}>${i.s}<small>×${S.inv[i.id]||0}</small></button>`).join('')}</div>`:'<p class="sm" style="margin:8px 0 0">Booster wie Kaffee, Koks oder Steroide gibt’s beim Schmuggler.</p>'}
  ${fp.pvp?`<p class="sm"><b>Live gegen ${esc(o.n)}.</b> Jab kommt von seiner linken Faust (rechts bei dir), Haken von der anderen Seite – Tritt und Waffe von vorn. Wer ausweicht, macht den Angreifer offen für Konter.</p>`:''}
- ${fp.tb?`<div class="note wob" style="margin:10px 0 0"><div id="tell">Gleich geht’s los…</div><div id="rlog" class="sm" style="margin-top:6px;min-height:1.3em"></div></div><p class="sm"><b>Rundenkampf:</b> Jede Runde wählt ihr beide geheim gleichzeitig – dann wird aufgedeckt: erst dein Angriff, dann seiner. Lies seine Körpersprache und entscheide dich, bevor der Balken oben leer ist, sonst zögerst du. Die Körpersprache lügt bei starken Gegnern öfter. Holt er links aus, weich nach rechts aus, und umgekehrt. Weichst du richtig aus, hast du nächste Runde einen freien Konter. Tritt und Waffe brechen seine Deckung. Ein Jab kann seinen schweren Schlag unterbrechen.</p>`:''}
+ ${fp.tb?`<div class="note wob" style="margin:10px 0 0"><div id="tell">Gleich geht’s los…</div><div id="rlog" class="sm" style="margin-top:6px;min-height:1.3em"></div></div><p class="sm"><b>Rundenkampf:</b> Jede Runde wählt ihr beide geheim gleichzeitig – dann wird aufgedeckt: erst dein Angriff, dann seiner. Lies seine Körpersprache und entscheide dich, bevor der Balken oben leer ist, sonst zögerst du. Die Körpersprache lügt bei starken Gegnern öfter. Holt er links aus, weich nach rechts aus, und umgekehrt. Weichst du richtig aus, hast du nächste Runde einen freien Konter. Tritt und Waffe brechen seine Deckung. Ein Jab kann seinen schweren Schlag unterbrechen. <button data-a="giveup" style="min-height:34px;font-size:15px;padding:2px 10px;box-shadow:none">Aufgeben</button></p>`:''}
  <p class="sm" ${fp.tb?'hidden':''}>Holt er <b>links</b> aus, weich nach <b>rechts</b> aus – und umgekehrt. Dann ist er offen für einen Konter. Bei <b>!!</b> ist die Seite egal, aber Blocken hilft kaum. Dein Ausweichen-Wert macht das Zeitfenster größer. Tastatur: A/D ausweichen, S halten = Block, J Jab, K Haken, L Tritt, I Waffe. <button data-a="giveup" style="min-height:34px;font-size:15px;padding:2px 10px;box-shadow:none">Aufgeben</button></p>`;
 }
 
